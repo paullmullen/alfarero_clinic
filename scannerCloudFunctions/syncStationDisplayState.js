@@ -247,7 +247,7 @@ export const syncStationDisplayState = onRequest(
           }
         }
 
-        return await sendState(response);
+        return res.status(200).json(response);
       };
 
       let query = db.collection("patients").where("complete", "==", false);
