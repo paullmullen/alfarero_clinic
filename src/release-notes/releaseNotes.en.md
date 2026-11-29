@@ -2,6 +2,11 @@
 
 Releases with letter suffixes are candidate releases not pushed to production. Releases without letter suffixes are the production releases that include the candidate changes (if approved).
 
+## V4.0.0B
+
+- Added an Admin scanner status page showing each scanner’s most recent cloud contact by location and station.
+- Restricted scanner status records to Admin readers and kept health reporting separate from patient scan events.
+
 ## V4.0.0A
 
 - Reorganized Administration into dedicated pages with shared navigation.
