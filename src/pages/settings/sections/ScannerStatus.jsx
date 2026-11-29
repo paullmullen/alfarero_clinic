@@ -49,7 +49,8 @@ export default function ScannerStatus({ t }) {
       const location = locations.find(({ id }) => id === device.location_id);
       const station = stations.find(
         ({ id, station_type }) =>
-          id === device.station_id ||
+          String(id || "").toLowerCase() ===
+            String(device.station_id || "").toLowerCase() ||
           String(station_type || "").toLowerCase() ===
             String(device.station_id || "").toLowerCase(),
       );
