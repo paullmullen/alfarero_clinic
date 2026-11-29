@@ -2,6 +2,12 @@
 
 Las versiones con sufijos de letras son versiones candidatas que no se han implementado en producción. Las versiones sin sufijos de letras son las versiones de producción que incluyen los cambios de las versiones candidatas (si han sido aprobados).
 
+## V4.0.0A
+
+- Se reorganizó Administración en páginas dedicadas con navegación común.
+- Se incorporó un editor para configurar los datos generales, la impresión de tickets y los ajustes de atención de una ubicación a la vez.
+- Se agrupó la configuración de códigos QR de escáneres por ubicación y estación del plan de atención. Los permisos de usuario ahora se editan mediante casillas de verificación.
+
 ## V3.0.6
 
 - Se añadió la sección Observadores en Usuarios y acceso. Los administradores pueden agregar o quitar direcciones de correo para los informes diarios y semanales sin conceder acceso a la aplicación ni exigir registro.

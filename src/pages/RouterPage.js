@@ -115,13 +115,13 @@ export const RouterPage = () => {
                 path="/settings/ticket-printing"
                 element={
                   <ProtectedRoute requiredPermission="settings">
-                    <Navigate to="/settings" replace />
+                    <Navigate to="/settings/locations" replace />
                   </ProtectedRoute>
                 }
               />
 
               <Route
-                path="/settings"
+                path="/settings/*"
                 element={
                   <ProtectedRoute requiredPermission="settings">
                     <Settings />

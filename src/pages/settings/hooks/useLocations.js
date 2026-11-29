@@ -71,6 +71,7 @@ export const useLocations = () => {
 
       const ref = await addDoc(collection(firestore, "locations"), newLoc);
       setLocations((prev) => [...prev, { id: ref.id, ...newLoc }]);
+      return ref.id;
     } catch (e) {
       console.error("Error adding location:", e);
     }

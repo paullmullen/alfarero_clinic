@@ -1,5 +1,5 @@
-import React, { useMemo } from "react";
-import { Table, Switch, Typography } from "antd";
+import React, { useCallback, useMemo } from "react";
+import { Table, Checkbox, Typography } from "antd";
 
 const { Title } = Typography;
 
@@ -9,12 +9,12 @@ export default function UserPermissionsTable({
   onChangePermission,
   t,
 }) {
-  const label = (key, fallback) => {
+  const label = useCallback((key, fallback) => {
     if (!t) return fallback ?? key;
     const v = t(key);
     // i18next commonly returns the key itself when missing
     return v && v !== key ? v : (fallback ?? key);
-  };
+  }, [t]);
 
   const columns = useMemo(() => {
     return [
@@ -35,7 +35,8 @@ export default function UserPermissionsTable({
         title: label(`permissions.${permKey}`, permKey),
         dataIndex: "permissions",
         key: permKey,
-        width: 160,
+        width: 110,
+        align: "center",
         render: (_, record) => {
           const value =
             typeof record.permissions === "object" &&
@@ -44,15 +45,16 @@ export default function UserPermissionsTable({
               : false;
 
           return (
-            <Switch
+            <Checkbox
+              aria-label={`${label(`permissions.${permKey}`, permKey)} — ${record.name || record.email || record.id}`}
               checked={value}
-              onChange={(val) => onChangePermission(record.id, permKey, val)}
+              onChange={(event) => onChangePermission(record.id, permKey, event.target.checked)}
             />
           );
         },
       })),
     ];
-  }, [permissionKeys, onChangePermission, t]);
+  }, [permissionKeys, onChangePermission, label]);
 
   return (
     <>

@@ -2,6 +2,12 @@
 
 Releases with letter suffixes are candidate releases not pushed to production. Releases without letter suffixes are the production releases that include the candidate changes (if approved).
 
+## V4.0.0A
+
+- Reorganized Administration into dedicated pages with shared navigation.
+- Added a one-location editor for general details, ticket printing, and care settings.
+- Grouped scanner QR setup by location and care station. User permissions now use checkboxes.
+
 ## V3.0.6
 
 - Added Observers under Users and access. Administrators can add or remove email addresses for the daily and weekly reports without granting app access or requiring registration.

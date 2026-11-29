@@ -20,13 +20,19 @@ const DEFAULT_DEVICE_ID = "scanner_pi_01";
 const CLOUD_QR_ENDPOINT =
   "https://us-central1-alfarero-478ad.cloudfunctions.net/generateScannerCloudQr";
 
-const ScannerQrGenerator = ({ stations = [], locations = [], t }) => {
+const ScannerQrGenerator = ({ stations = [], locations = [], initialAssignment, t }) => {
   const [qrType, setQrType] = useState("station_config");
 
-  const [locationId, setLocationId] = useState("");
-  const [stationId, setStationId] = useState("");
-  const [roomId, setRoomId] = useState("");
-  const [deviceId, setDeviceId] = useState(DEFAULT_DEVICE_ID);
+  const initialLocation = initialAssignment?.locationId || "";
+  const initialStation = initialAssignment?.stationId || "";
+  const [locationId, setLocationId] = useState(initialLocation);
+  const [stationId, setStationId] = useState(initialStation);
+  const [roomId, setRoomId] = useState(
+    initialStation ? `${initialLocation}_${initialStation}_room_1` : "",
+  );
+  const [deviceId, setDeviceId] = useState(
+    initialStation ? `scanner_${initialLocation}_${initialStation}_01` : DEFAULT_DEVICE_ID,
+  );
 
   const [ssid, setSsid] = useState("");
   const [password, setPassword] = useState("");
