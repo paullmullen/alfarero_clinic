@@ -2,6 +2,11 @@
 
 Las versiones con sufijos de letras son versiones candidatas que no se han implementado en producción. Las versiones sin sufijos de letras son las versiones de producción que incluyen los cambios de las versiones candidatas (si han sido aprobados).
 
+## V4.0.0B
+
+- Se añadió una página de estado de escáneres en Administración que muestra el contacto más reciente de cada equipo con la nube, por ubicación y estación.
+- Se restringió la lectura de estos registros al personal de Administración y se mantuvo el monitoreo separado de los eventos de pacientes.
+
 ## V4.0.0A
 
 - Se reorganizó Administración en páginas dedicadas con navegación común.
