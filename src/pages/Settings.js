@@ -1,13 +1,7 @@
-/* eslint-disable */
-import React, { Component, useMemo, useRef } from "react";
-import { Typography, Card, Space, Button, Divider } from "antd";
+import React from "react";
+import { Alert, Card, Divider, Space, Typography } from "antd";
+import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  SettingOutlined,
-  DeploymentUnitOutlined,
-  SafetyCertificateOutlined,
-  DatabaseOutlined,
-} from "@ant-design/icons";
 import { useHideMenu } from "../hooks/useHideMenu";
 
 import StationsMaxWait from "./settings/sections/StationsMaxWait";
@@ -18,272 +12,131 @@ import InviteEmailForm from "./settings/sections/InviteEmailForm";
 import KnownPatientsUploader from "./settings/sections/KnownPatientsUploader";
 import OrganizationsManager from "./settings/sections/OrganizationsManagter";
 import VisitTypesManager from "./settings/sections/VisitTypesManager";
-import ScannerQrGenerator from "./settings/sections/ScannerQRGenerator";
+import ScannerSettings from "./settings/sections/ScannerSettings";
 
 import { useStations } from "./settings/hooks/useStations";
 import { useLocations } from "./settings/hooks/useLocations";
 import { useUsersWithPermissions } from "./settings/hooks/useUsersWithPermissions";
 
-const { Title, Paragraph, Text } = Typography;
+const { Title } = Typography;
 
-/** Error Boundary to catch rendering issues */
-class ErrorBoundary extends Component {
-  state = { hasError: false };
+class AdminPageBoundary extends React.Component {
+  state = { failed: false };
 
   static getDerivedStateFromError() {
-    return { hasError: true };
+    return { failed: true };
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div style={{ padding: 16 }}>
-          Error loading component. Please try again.
-        </div>
-      );
-    }
-    return this.props.children;
+    return this.state.failed ? (
+      <Alert type="error" showIcon message={this.props.errorMessage} />
+    ) : this.props.children;
   }
 }
 
-const JumpNav = ({ sections, onJump }) => {
-  const [t] = useTranslation("global");
+const adminPages = [
+  { path: "", label: "ADMIN_HOME" },
+  { path: "locations", label: "ADMIN_LOCATIONS", description: "ADMIN_LOCATIONS_HELP" },
+  { path: "scanners", label: "ADMIN_SCANNERS", description: "SETTINGS_GROUP_SCANNER_DESCRIPTION" },
+  { path: "users", label: "SETTINGS_GROUP_USERS", description: "SETTINGS_GROUP_USERS_DESCRIPTION" },
+  { path: "data", label: "ADMIN_DATA", description: "SETTINGS_GROUP_DATA_DESCRIPTION" },
+];
 
+const pageUrl = (path) => path ? `/settings/${path}` : "/settings";
+
+function AdminHome({ t }) {
   return (
-    <Card
-      size="small"
-      style={{
-        position: "sticky",
-        top: 8,
-        zIndex: 10,
-        marginBottom: 24,
-        borderRadius: 12,
-      }}
-      bodyStyle={{ padding: 16 }}
-    >
-      <Space direction="vertical" size={8} style={{ width: "100%" }}>
-        <Text strong type="primary" style={{ fontSize: 24 }}>
-          {t("SETTINGS_JUMP_TO")}
-        </Text>
-
-        <Space wrap>
-          {sections.map((section) => (
-            <Button
-              key={section.key}
-              icon={section.icon}
-              onClick={() => onJump(section.key)}
-            >
-              {section.label}
-            </Button>
-          ))}
-        </Space>
-      </Space>
-    </Card>
-  );
-};
-
-const SectionBlock = React.forwardRef(
-  ({ title, description, children, extra }, ref) => {
-    return (
-      <section ref={ref} style={{ marginBottom: 24 }}>
-        <Card style={{ borderRadius: 12 }} bodyStyle={{ padding: 24 }}>
-          <div style={{ marginBottom: 20 }}>
-            <Space
-              align="start"
-              style={{
-                width: "100%",
-                justifyContent: "space-between",
-                gap: 16,
-              }}
-            >
-              <div>
-                <Title level={2} style={{ marginBottom: 8 }}>
-                  {title}
-                </Title>
-
-                {description ? (
-                  <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                    {description}
-                  </Paragraph>
-                ) : null}
-              </div>
-
-              {extra || null}
-            </Space>
-          </div>
-
-          {children}
+    <Space direction="vertical" size={16} style={{ width: "100%" }}>
+      {adminPages.slice(1).map(({ path, label, description }) => (
+        <Card key={path} size="small" title={<NavLink to={pageUrl(path)}>{t(label)}</NavLink>}>
+          {t(description)}
         </Card>
-      </section>
-    );
-  },
-);
+      ))}
+    </Space>
+  );
+}
 
-SectionBlock.displayName = "SectionBlock";
-
-const Settings = () => {
+function LocationsAndCare({ t }) {
   const { stations, allStations, updateMaxWait } = useStations();
   const { locations, updateLocation, addLocation } = useLocations();
-  const { users, permissionKeys, updatePermission } = useUsersWithPermissions();
-  const [t] = useTranslation("global");
-
-  useHideMenu(false);
-
-  const clinicRef = useRef(null);
-  const scannerRef = useRef(null);
-  const usersRef = useRef(null);
-  const dataRef = useRef(null);
-  const organizationsRef = useRef(null);
-
-  const sectionRefs = useMemo(
-    () => ({
-      clinic: clinicRef,
-      organizations: organizationsRef,
-      scanner: scannerRef,
-      users: usersRef,
-      data: dataRef,
-    }),
-    [],
-  );
-
-  const jumpSections = [
-    {
-      key: "clinic",
-      label: t("SETTINGS_GROUP_CLINIC") || "Clinic Configuration",
-      icon: <SettingOutlined />,
-    },
-    {
-      key: "organizations",
-      label: t("organizations") || "Organizations",
-      icon: <DatabaseOutlined />,
-    },
-    {
-      key: "scanner",
-      label: t("SETTINGS_GROUP_SCANNER") || "Scanner System",
-      icon: <DeploymentUnitOutlined />,
-    },
-    {
-      key: "users",
-      label: t("SETTINGS_GROUP_USERS") || "Users & Access",
-      icon: <SafetyCertificateOutlined />,
-    },
-    {
-      key: "data",
-      label: t("SETTINGS_GROUP_DATA") || "Data & Imports",
-      icon: <DatabaseOutlined />,
-    },
-  ];
-
-  const handleJump = (key) => {
-    sectionRefs[key]?.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
 
   return (
-    <ErrorBoundary>
-      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-        <div style={{ marginBottom: 16 }}>
-          <Title level={1} style={{ marginBottom: 8 }}>
-            {t("SETTINGS") || "Settings"}
-          </Title>
-        </div>
-
-        <JumpNav sections={jumpSections} onJump={handleJump} />
-
-        <SectionBlock
-          ref={clinicRef}
-          title={t("SETTINGS_GROUP_CLINIC") || "Clinic Configuration"}
-          description={
-            t("SETTINGS_GROUP_CLINIC_DESCRIPTION") ||
-            "Manage the structure of clinic operations, including stations, service locations, and default plans of care."
-          }
-        >
-          <Space direction="vertical" size={24} style={{ width: "100%" }}>
-            <StationsMaxWait stations={stations} onUpdate={updateMaxWait} />
-
-            <Divider style={{ margin: 0 }} />
-
-            <LocationsManager
-              locations={locations}
-              onUpdate={updateLocation}
-              onAddLocation={addLocation}
-              autoPrintStations={allStations}
-              stations={stations}
-              t={t}
-            />
-
-            <Divider style={{ margin: 0 }} />
-
-            <div ref={organizationsRef}>
-              <OrganizationsManager t={t} />
-            </div>
-
-            <Divider style={{ margin: 0 }} />
-
-            <VisitTypesManager stations={stations} t={t} />
-          </Space>
-        </SectionBlock>
-
-        <SectionBlock
-          ref={scannerRef}
-          title={t("SETTINGS_GROUP_SCANNER") || "Scanner System"}
-          description={
-            t("SETTINGS_GROUP_SCANNER_DESCRIPTION") ||
-            "Generate and print QR codes used to configure scanner devices."
-          }
-        >
-          <ScannerQrGenerator
-            stations={stations}
-            locations={locations}
-            t={t}
-          />{" "}
-        </SectionBlock>
-
-        <SectionBlock
-          ref={usersRef}
-          title={t("SETTINGS_GROUP_USERS") || "Users & Access"}
-          description={
-            t("SETTINGS_GROUP_USERS_DESCRIPTION") ||
-            "Control permissions and send invitations for system access."
-          }
-        >
-          <Space direction="vertical" size={24} style={{ width: "100%" }}>
-            <UserPermissionsTable
-              users={users}
-              permissionKeys={permissionKeys}
-              onChangePermission={updatePermission}
-              t={t}
-            />
-            <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-              {t("MANAGER_DESCRIPTION") ||
-                "Manager settings for stations, locations, visit types, users, and known patients."}
-            </Paragraph>
-
-            <Divider style={{ margin: 0 }} />
-
-            <InviteEmailForm t={t} />
-
-            <Divider style={{ margin: 0 }} />
-
-            <ObserversManager />
-          </Space>
-        </SectionBlock>
-
-        <SectionBlock
-          ref={dataRef}
-          title={t("SETTINGS_GROUP_DATA") || "Data & Imports"}
-          description={
-            t("SETTINGS_GROUP_DATA_DESCRIPTION") ||
-            "Run bulk import and maintenance tools for patient-related data."
-          }
-        >
-          <KnownPatientsUploader />
-        </SectionBlock>
-      </div>
-    </ErrorBoundary>
+    <Space direction="vertical" size={24} style={{ width: "100%" }}>
+      <LocationsManager
+        locations={locations}
+        onUpdate={updateLocation}
+        onAddLocation={addLocation}
+        autoPrintStations={allStations}
+        stations={stations}
+        t={t}
+      />
+      <Divider orientation="left">{t("ADMIN_GENERAL")}</Divider>
+      <StationsMaxWait stations={stations} onUpdate={updateMaxWait} />
+      <OrganizationsManager t={t} />
+      <VisitTypesManager stations={stations} t={t} />
+    </Space>
   );
+}
+
+function UsersAndAccess({ t }) {
+  const { users, permissionKeys, updatePermission } = useUsersWithPermissions();
+
+  return (
+    <Space direction="vertical" size={24} style={{ width: "100%" }}>
+      <UserPermissionsTable
+        users={users}
+        permissionKeys={permissionKeys}
+        onChangePermission={updatePermission}
+        t={t}
+      />
+      <InviteEmailForm t={t} />
+      <ObserversManager />
+    </Space>
+  );
+}
+
+const pageComponents = {
+  "": AdminHome,
+  locations: LocationsAndCare,
+  scanners: ScannerSettings,
+  users: UsersAndAccess,
+  data: KnownPatientsUploader,
 };
 
-export default Settings;
+export default function Settings() {
+  const [t] = useTranslation("global");
+  useHideMenu(false);
+
+  return (
+    <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+      <Title level={1}>{t("SETTINGS")}</Title>
+      <nav aria-label={t("SETTINGS")} style={{ marginBottom: 24 }}>
+        <Space wrap>
+          {adminPages.map(({ path, label }) => (
+            <NavLink key={path} to={pageUrl(path)} end className={({ isActive }) =>
+              `ant-btn ant-btn-${isActive ? "primary" : "default"}`
+            }>
+              {t(label)}
+            </NavLink>
+          ))}
+        </Space>
+      </nav>
+      <Routes>
+        {adminPages.map(({ path, label }) => {
+          const Page = pageComponents[path];
+          return (
+            <Route key={path} index={!path} path={path || undefined} element={
+              <Card>
+                <Title level={2}>{t(label)}</Title>
+                <AdminPageBoundary key={path} errorMessage={t("ADMIN_LOAD_ERROR")}>
+                  <Page t={t} />
+                </AdminPageBoundary>
+              </Card>
+            } />
+          );
+        })}
+        <Route path="*" element={<Navigate to="/settings" replace />} />
+      </Routes>
+    </div>
+  );
+}

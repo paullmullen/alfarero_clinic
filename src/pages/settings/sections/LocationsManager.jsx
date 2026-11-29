@@ -59,6 +59,8 @@ export default function LocationsManager({
   autoPrintStations = stations,
   t,
 }) {
+  const [selectedLocationId, setSelectedLocationId] = useState(null);
+  const selectedLocation = locations.find(({ id }) => id === selectedLocationId) ?? locations[0];
   const [draftNames, setDraftNames] = useState({});
   const [draftMessages, setDraftMessages] = useState({});
   const [draftPrintFormats, setDraftPrintFormats] = useState({});
@@ -185,8 +187,16 @@ export default function LocationsManager({
           "Manage location names, colors, stations, GPS coordinates."}
       </Paragraph>
 
+      <Select
+        aria-label={t("ADMIN_SELECT_LOCATION")}
+        placeholder={t("ADMIN_SELECT_LOCATION")}
+        value={selectedLocation?.id}
+        options={locations.map(({ id, name }) => ({ value: id, label: name || id }))}
+        onChange={setSelectedLocationId}
+        style={{ width: "100%", maxWidth: 360, marginBottom: 16 }}
+      />
       <Row gutter={[16, 16]}>
-        {locations.map((location) => {
+        {(selectedLocation ? [selectedLocation] : []).map((location) => {
           const printFormat = draftPrintFormats[location.id] || "letter";
           const printServerHost = draftPrintServerHosts[location.id] || "";
           const printServerPort = draftPrintServerPorts[location.id] || 3333;
@@ -203,7 +213,7 @@ export default function LocationsManager({
           );
 
           return (
-            <Col key={location.id} xs={24} md={12} lg={8}>
+            <Col key={location.id} span={24}>
               <div style={styles.card}>
                 <Space direction="vertical" style={{ width: "100%" }} size={32}>
                   <div style={styles.topRow}>
@@ -236,6 +246,46 @@ export default function LocationsManager({
                     />
                   </FormField>
 
+                  <FormField
+                    label={t("BACKGROUND_COLOR") || "Background Color"}
+                  >
+                    <div style={styles.colorRow}>
+                      <HexColorPicker
+                        color={location.background_color}
+                        onChange={(color) =>
+                          onUpdate(location.id, "background_color", color)
+                        }
+                      />
+                      <Input
+                        value={location.background_color}
+                        onChange={(e) =>
+                          onUpdate(
+                            location.id,
+                            "background_color",
+                            e.target.value,
+                          )
+                        }
+                        style={styles.colorInput}
+                      />
+                    </div>
+                  </FormField>
+
+                  <FormField label={t("LOCATION") || "Coordinates"}>
+                    <Suspense
+                      fallback={<Text>Loading Location Picker...</Text>}
+                    >
+                      <LocationPicker
+                        latitude={location.latitude}
+                        longitude={location.longitude}
+                        onChange={({ lat, lng }) => {
+                          onUpdate(location.id, "latitude", lat);
+                          onUpdate(location.id, "longitude", lng);
+                        }}
+                      />
+                    </Suspense>
+                  </FormField>
+
+                  <Title level={4}>{t("ADMIN_TICKET_PRINTING")}</Title>
                   <FormField
                     label={t("PRINT_MESSAGE") || "Printed Ticket Message"}
                     help={
@@ -418,45 +468,7 @@ export default function LocationsManager({
                     </Space>
                   )}
 
-                  <FormField
-                    label={t("BACKGROUND_COLOR") || "Background Color"}
-                  >
-                    <div style={styles.colorRow}>
-                      <HexColorPicker
-                        color={location.background_color}
-                        onChange={(color) =>
-                          onUpdate(location.id, "background_color", color)
-                        }
-                      />
-                      <Input
-                        value={location.background_color}
-                        onChange={(e) =>
-                          onUpdate(
-                            location.id,
-                            "background_color",
-                            e.target.value,
-                          )
-                        }
-                        style={styles.colorInput}
-                      />
-                    </div>
-                  </FormField>
-
-                  <FormField label={t("LOCATION") || "Coordinates"}>
-                    <Suspense
-                      fallback={<Text>Loading Location Picker...</Text>}
-                    >
-                      <LocationPicker
-                        latitude={location.latitude}
-                        longitude={location.longitude}
-                        onChange={({ lat, lng }) => {
-                          onUpdate(location.id, "latitude", lat);
-                          onUpdate(location.id, "longitude", lng);
-                        }}
-                      />
-                    </Suspense>
-                  </FormField>
-
+                  <Title level={4}>{t("ADMIN_CARE_SETTINGS")}</Title>
                   <FormField label={t("stations") || "Stations"}>
                     <Select
                       mode="multiple"
@@ -476,7 +488,10 @@ export default function LocationsManager({
         })}
       </Row>
 
-      <Button type="dashed" onClick={onAddLocation} style={{ marginTop: 16 }}>
+      <Button type="dashed" onClick={async () => {
+        const id = await onAddLocation();
+        if (id) setSelectedLocationId(id);
+      }} style={{ marginTop: 16 }}>
         {t("ADD_LOCATION") || "Add Location"}
       </Button>
     </>
