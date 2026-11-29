@@ -13,6 +13,7 @@ import KnownPatientsUploader from "./settings/sections/KnownPatientsUploader";
 import OrganizationsManager from "./settings/sections/OrganizationsManagter";
 import VisitTypesManager from "./settings/sections/VisitTypesManager";
 import ScannerSettings from "./settings/sections/ScannerSettings";
+import ScannerStatus from "./settings/sections/ScannerStatus";
 
 import { useStations } from "./settings/hooks/useStations";
 import { useLocations } from "./settings/hooks/useLocations";
@@ -38,6 +39,7 @@ const adminPages = [
   { path: "", label: "ADMIN_HOME" },
   { path: "locations", label: "ADMIN_LOCATIONS", description: "ADMIN_LOCATIONS_HELP" },
   { path: "scanners", label: "ADMIN_SCANNERS", description: "SETTINGS_GROUP_SCANNER_DESCRIPTION" },
+  { path: "scanner-status", label: "ADMIN_SCANNER_STATUS", description: "ADMIN_SCANNER_STATUS_DESCRIPTION" },
   { path: "users", label: "SETTINGS_GROUP_USERS", description: "SETTINGS_GROUP_USERS_DESCRIPTION" },
   { path: "data", label: "ADMIN_DATA", description: "SETTINGS_GROUP_DATA_DESCRIPTION" },
 ];
@@ -99,6 +101,7 @@ const pageComponents = {
   "": AdminHome,
   locations: LocationsAndCare,
   scanners: ScannerSettings,
+  "scanner-status": ScannerStatus,
   users: UsersAndAccess,
   data: KnownPatientsUploader,
 };
