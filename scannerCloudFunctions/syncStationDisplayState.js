@@ -60,7 +60,7 @@ function normalizeIpv4Address(value) {
 
 function normalizeProductionVersion(value) {
   const version = typeof value === "string" ? value.trim() : "";
-  return /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)
+  return /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)
     ? version
     : null;
 }
