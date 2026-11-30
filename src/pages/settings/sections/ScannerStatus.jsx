@@ -6,7 +6,7 @@ import { firestore } from "../../../helpers/firebaseConfig";
 import { useLocations } from "../hooks/useLocations";
 import { useStations } from "../hooks/useStations";
 
-const MIN_STALE_MS = 2 * 60 * 1000;
+const MIN_STALE_MS = 15 * 60 * 1000;
 const DEFAULT_INTERVAL_MS = 30 * 60 * 1000;
 
 export default function ScannerStatus({ t }) {
@@ -21,7 +21,9 @@ export default function ScannerStatus({ t }) {
     return onSnapshot(
       collection(firestore, "scanner_status"),
       (snapshot) => {
-        setDevices(snapshot.docs.map((entry) => ({ ...entry.data(), key: entry.id })));
+        setDevices(
+          snapshot.docs.map((entry) => ({ ...entry.data(), key: entry.id })),
+        );
         setLoadError(false);
         setNow(Date.now());
       },
