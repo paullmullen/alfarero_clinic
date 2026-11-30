@@ -8,7 +8,7 @@ Releases with letter suffixes are candidate releases not pushed to production. R
 
 ## V4.0.0D
 
-- Show each scanner's reported production software version in the Admin identity report and compare it with the latest approved scanner release.
+- Add each scanner's reported production software version to the Admin status view and compare it with the latest approved scanner release.
 
 ## V4.0.0C
 
