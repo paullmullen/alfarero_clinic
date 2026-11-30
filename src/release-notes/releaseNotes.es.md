@@ -2,6 +2,10 @@
 
 Las versiones con sufijos de letras son versiones candidatas que no se han implementado en producción. Las versiones sin sufijos de letras son las versiones de producción que incluyen los cambios de las versiones candidatas (si han sido aprobados).
 
+## V4.0.0D
+
+- Se muestra la versión de software de producción reportada por cada escáner en el informe de identidad de Administración y se compara con la última versión aprobada.
+
 ## V4.0.0C
 
 - Se añadieron las direcciones IP locales de los escáneres a la tabla de Administración y una ventana “Mostrar identidad” con la última ubicación, sala, estación, equipo, dirección IP y hora de contacto con la nube reportadas por cada escáner.
