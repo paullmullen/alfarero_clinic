@@ -15,6 +15,8 @@ import { useLocations } from "../hooks/useLocations";
 import { useStations } from "../hooks/useStations";
 
 const DEFAULT_INTERVAL_MS = 30 * 60 * 1000;
+const APPROVED_RELEASE_URL =
+  "https://raw.githubusercontent.com/paullmullen/multimedica-scanner/main/release-output/approved-production-release.json";
 
 export default function ScannerStatus({ t }) {
   const { i18n } = useTranslation("global");
@@ -24,6 +26,11 @@ export default function ScannerStatus({ t }) {
   const [loadError, setLoadError] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [selectedScanner, setSelectedScanner] = useState(null);
+  const [latestReleaseVersion, setLatestReleaseVersion] = useState(null);
+  const releaseColor = (version) => {
+    if (!version || !latestReleaseVersion) return undefined;
+    return version === latestReleaseVersion ? "green" : "orange";
+  };
 
   useEffect(() => {
     return onSnapshot(
@@ -37,6 +44,25 @@ export default function ScannerStatus({ t }) {
       },
       () => setLoadError(true),
     );
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(APPROVED_RELEASE_URL, { cache: "no-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Could not load approved release");
+        return response.json();
+      })
+      .then((release) => {
+        const version = release?.version;
+        if (active && typeof version === "string" && /^[0-9A-Za-z.+-]{1,64}$/.test(version)) {
+          setLatestReleaseVersion(version);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -101,6 +127,11 @@ export default function ScannerStatus({ t }) {
     { title: t("SCANNER_STATUS_STATION"), dataIndex: "station" },
     { title: t("SCANNER_STATUS_DEVICE"), dataIndex: "device_id" },
     {
+      title: t("SCANNER_STATUS_VERSION"),
+      dataIndex: "production_version",
+      render: (version) => <Tag color={releaseColor(version)}>{version || "—"}</Tag>,
+    },
+    {
       title: t("SCANNER_STATUS_IP"),
       dataIndex: "ip_address",
       render: (ipAddress) => ipAddress || "—",
@@ -135,6 +166,9 @@ export default function ScannerStatus({ t }) {
     <section aria-labelledby="scanner-status-title">
       <Typography.Paragraph type="secondary">
         {t("SCANNER_STATUS_HELP")}
+      </Typography.Paragraph>
+      <Typography.Paragraph type="secondary">
+        {t("SCANNER_STATUS_LATEST_RELEASE")}: {latestReleaseVersion || "—"}
       </Typography.Paragraph>
       {loadError ? (
         <Alert type="error" showIcon message={t("SCANNER_STATUS_ERROR")} />
@@ -177,7 +211,12 @@ export default function ScannerStatus({ t }) {
                 {selectedScanner.ip_address || "—"}
               </Descriptions.Item>
               <Descriptions.Item label={t("SCANNER_STATUS_VERSION")}>
-                {selectedScanner.production_version || "—"}
+                <Tag color={releaseColor(selectedScanner.production_version)}>
+                  {selectedScanner.production_version || "—"}
+                </Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label={t("SCANNER_STATUS_LATEST_RELEASE")}>
+                {latestReleaseVersion || "—"}
               </Descriptions.Item>
               <Descriptions.Item label={t("SCANNER_STATUS_LAST")}>
                 {Number.isFinite(selectedScanner.lastSeen)
