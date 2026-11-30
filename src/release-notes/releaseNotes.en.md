@@ -4,8 +4,9 @@ Releases with letter suffixes are candidate releases not pushed to production. R
 
 ## V4.0.0B
 
-- Added an Admin scanner status page showing each scanner’s most recent cloud contact by location and station.
-- Restricted scanner status records to Admin readers and kept health reporting separate from patient scan events.
+- Added an Admin scanner status page with polling-relative green, brown, and black contact-age bands.
+- Kept scanner status records restricted to Admin readers and returned polling guidance after scans so scheduled cloud heartbeats continue.
+- Improved the spacing and visual distinction of Admin navigation options.
 
 ## V4.0.0A
 
