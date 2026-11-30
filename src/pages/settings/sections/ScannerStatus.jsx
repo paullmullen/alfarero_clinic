@@ -61,20 +61,25 @@ export default function ScannerStatus({ t }) {
         Number.isFinite(device.interval_ms) && device.interval_ms > 0
           ? device.interval_ms
           : DEFAULT_INTERVAL_MS;
+      const age = Number.isFinite(lastSeen) ? Math.max(0, now - lastSeen) : null;
       const recent =
-        Number.isFinite(lastSeen) &&
-        now - lastSeen <= Math.max(MIN_STALE_MS, interval * 2);
+        age !== null && age <= Math.max(MIN_STALE_MS, interval * 2);
+      const connectionColor =
+        age === null
+          ? undefined
+          : age < interval * 2
+            ? "green"
+            : age < interval * 30
+              ? "brown"
+              : "#000000";
 
       return {
         ...device,
         location: location?.name || device.location_id,
         station: station?.name || device.station_id,
         lastSeen,
-        status: !Number.isFinite(lastSeen)
-          ? "UNKNOWN"
-          : recent
-            ? "RECENT"
-            : "STALE",
+        connectionColor,
+        status: age === null ? "UNKNOWN" : recent ? "RECENT" : "STALE",
       };
     })
     .sort(
@@ -91,16 +96,8 @@ export default function ScannerStatus({ t }) {
     {
       title: t("SCANNER_STATUS_CONNECTION"),
       dataIndex: "status",
-      render: (status) => (
-        <Tag
-          color={
-            status === "RECENT"
-              ? "green"
-              : status === "STALE"
-                ? "orange"
-                : undefined
-          }
-        >
+      render: (status, row) => (
+        <Tag color={row.connectionColor}>
           {t(`SCANNER_STATUS_${status}`)}
         </Tag>
       ),
