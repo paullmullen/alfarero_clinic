@@ -114,11 +114,27 @@ export default function Settings() {
     <div style={{ maxWidth: 1200, margin: "0 auto" }}>
       <Title level={1}>{t("SETTINGS")}</Title>
       <nav aria-label={t("SETTINGS")} style={{ marginBottom: 24 }}>
-        <Space wrap>
+        <Space wrap size={[12, 12]}>
           {adminPages.map(({ path, label }) => (
-            <NavLink key={path} to={pageUrl(path)} end className={({ isActive }) =>
-              `ant-btn ant-btn-${isActive ? "primary" : "default"}`
-            }>
+            <NavLink
+              key={path}
+              to={pageUrl(path)}
+              end
+              style={({ isActive }) => ({
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: 40,
+                padding: "8px 14px",
+                border: `1px solid ${isActive ? "#1677ff" : "#d9d9d9"}`,
+                borderRadius: 6,
+                backgroundColor: isActive ? "#1677ff" : "#ffffff",
+                color: isActive ? "#ffffff" : "#334155",
+                fontWeight: isActive ? 600 : 500,
+                lineHeight: 1.4,
+                textDecoration: "none",
+                whiteSpace: "nowrap",
+              })}
+            >
               {t(label)}
             </NavLink>
           ))}
