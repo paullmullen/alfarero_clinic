@@ -14,6 +14,15 @@ const scannerSecret = defineSecret("SCANNER_SHARED_SECRET");
 
 const ALLOWED_EVENT_TYPES = ["scan_received", "boot_sync"];
 
+function buildPollingInstruction(statusCode) {
+  const activeStatus = ["in_process", "patient_waiting"].includes(statusCode);
+  return {
+    should_poll: true,
+    recommended_interval_ms: activeStatus ? 10000 : 30000,
+    reason: activeStatus ? "station_active" : "scanner_status_heartbeat",
+  };
+}
+
 function getPatientName(visitData) {
   return (
     visitData.patient_name ||
@@ -167,6 +176,7 @@ export const receiveRoomScanEvent = onRequest(
           event_id: null,
           duplicate: false,
           display,
+          polling: buildPollingInstruction(display.status?.code),
         });
       }
 
@@ -204,6 +214,9 @@ export const receiveRoomScanEvent = onRequest(
             event_id: docRef.id,
             duplicate: true,
             display: existingEvent.display_response,
+            polling: buildPollingInstruction(
+              existingEvent.display_response.status?.code,
+            ),
           });
         }
 
@@ -213,6 +226,7 @@ export const receiveRoomScanEvent = onRequest(
           duplicate: true,
           processing_status: existingEvent.processing_status || "processing",
           error: "Event already received and is still processing",
+          polling: buildPollingInstruction("in_process"),
         });
       }
 
@@ -271,6 +285,7 @@ export const receiveRoomScanEvent = onRequest(
           event_id: docRef.id,
           duplicate: false,
           display,
+          polling: buildPollingInstruction("vacant"),
         });
       }
 
@@ -358,6 +373,7 @@ export const receiveRoomScanEvent = onRequest(
         event_id: docRef.id,
         duplicate: false,
         display,
+        polling: buildPollingInstruction(display.status?.code),
       });
     } catch (err) {
       console.error("Error receiving room scan event:", err);
@@ -374,6 +390,7 @@ export const receiveRoomScanEvent = onRequest(
             detail: "No se pudo procesar el escaneo",
           },
         },
+        polling: buildPollingInstruction("vacant"),
       });
     }
   },
