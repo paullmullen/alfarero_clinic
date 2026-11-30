@@ -80,5 +80,6 @@
   "AUTO_PRINT_PLACEHOLDER": "Select stations",
   "AUTO_PRINT_SAVE_FAILED": "Could not save the automatic printing settings. Please try again.",
   "BACK_TO_SETTINGS": "Back to Admin",
-  "SCANNER_STATUS_VERSION": "Software version"
+  "SCANNER_STATUS_VERSION": "Software version",
+  "SCANNER_STATUS_LATEST_RELEASE": "Latest approved release"
 }
