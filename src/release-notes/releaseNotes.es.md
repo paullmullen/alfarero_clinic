@@ -4,8 +4,9 @@ Las versiones con sufijos de letras son versiones candidatas que no se han imple
 
 ## V4.0.0B
 
-- Se añadió una página de estado de escáneres en Administración que muestra el contacto más reciente de cada equipo con la nube, por ubicación y estación.
-- Se restringió la lectura de estos registros al personal de Administración y se mantuvo el monitoreo separado de los eventos de pacientes.
+- Se añadió una página de estado de escáneres en Administración con bandas de contacto verde, marrón y negro según el intervalo de sondeo.
+- Se restringió la lectura de los registros al personal de Administración y se incluyeron instrucciones de sondeo en la respuesta al escaneo para mantener los reportes periódicos a la nube.
+- Se mejoraron el espaciado y la distinción visual de las opciones de navegación de Administración.
 
 ## V4.0.0A
 
