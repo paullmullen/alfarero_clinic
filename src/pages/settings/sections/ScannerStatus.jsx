@@ -6,7 +6,6 @@ import { firestore } from "../../../helpers/firebaseConfig";
 import { useLocations } from "../hooks/useLocations";
 import { useStations } from "../hooks/useStations";
 
-const MIN_STALE_MS = 15 * 60 * 1000;
 const DEFAULT_INTERVAL_MS = 30 * 60 * 1000;
 
 export default function ScannerStatus({ t }) {
@@ -62,8 +61,7 @@ export default function ScannerStatus({ t }) {
           ? device.interval_ms
           : DEFAULT_INTERVAL_MS;
       const age = Number.isFinite(lastSeen) ? Math.max(0, now - lastSeen) : null;
-      const recent =
-        age !== null && age <= Math.max(MIN_STALE_MS, interval * 2);
+      const recent = age !== null && age < interval * 2;
       const connectionColor =
         age === null
           ? undefined
