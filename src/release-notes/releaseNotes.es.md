@@ -8,7 +8,7 @@ Las versiones con sufijos de letras son versiones candidatas que no se han imple
 
 ## V4.0.0D
 
-- Se muestra la versión de software de producción reportada por cada escáner en el informe de identidad de Administración y se compara con la última versión aprobada.
+- Se añade la versión de software de producción reportada por cada escáner al estado de Administración y se compara con la última versión aprobada.
 
 ## V4.0.0C
 
