@@ -1,13 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Alert,
-  Button,
-  Descriptions,
-  Modal,
-  Table,
-  Tag,
-  Typography,
-} from "antd";
+import { Alert, Table, Tag, Typography } from "antd";
 import { collection, onSnapshot } from "firebase/firestore";
 import { useTranslation } from "react-i18next";
 import { firestore } from "../../../helpers/firebaseConfig";
@@ -25,7 +17,6 @@ export default function ScannerStatus({ t }) {
   const [devices, setDevices] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [now, setNow] = useState(Date.now);
-  const [selectedScanner, setSelectedScanner] = useState(null);
   const [latestReleaseVersion, setLatestReleaseVersion] = useState(null);
   const releaseColor = (version) => {
     if (!version || !latestReleaseVersion) return undefined;
@@ -124,6 +115,7 @@ export default function ScannerStatus({ t }) {
 
   const columns = [
     { title: t("SCANNER_STATUS_LOCATION"), dataIndex: "location" },
+    { title: t("SCANNER_STATUS_ROOM"), dataIndex: "room_id", render: (room) => room || "—" },
     { title: t("SCANNER_STATUS_STATION"), dataIndex: "station" },
     { title: t("SCANNER_STATUS_DEVICE"), dataIndex: "device_id" },
     {
@@ -135,15 +127,6 @@ export default function ScannerStatus({ t }) {
       title: t("SCANNER_STATUS_IP"),
       dataIndex: "ip_address",
       render: (ipAddress) => ipAddress || "—",
-    },
-    {
-      title: t("SCANNER_STATUS_IDENTITY_ACTION"),
-      key: "identity_action",
-      render: (_value, scanner) => (
-        <Button type="link" onClick={() => setSelectedScanner(scanner)}>
-          {t("SCANNER_STATUS_IDENTITY_ACTION")}
-        </Button>
-      ),
     },
     {
       title: t("SCANNER_STATUS_CONNECTION"),
@@ -183,50 +166,6 @@ export default function ScannerStatus({ t }) {
           locale={{ emptyText: t("SCANNER_STATUS_EMPTY") }}
         />
       )}
-      <Modal
-        title={t("SCANNER_STATUS_IDENTITY_TITLE")}
-        open={selectedScanner !== null}
-        onCancel={() => setSelectedScanner(null)}
-        footer={null}
-      >
-        {selectedScanner && (
-          <>
-            <Typography.Paragraph type="secondary">
-              {t("SCANNER_STATUS_IDENTITY_HELP")}
-            </Typography.Paragraph>
-            <Descriptions bordered column={1} size="small">
-              <Descriptions.Item label={t("SCANNER_STATUS_LOCATION")}>
-                {selectedScanner.location || "—"}
-              </Descriptions.Item>
-              <Descriptions.Item label={t("SCANNER_STATUS_ROOM")}>
-                {selectedScanner.room_id || "—"}
-              </Descriptions.Item>
-              <Descriptions.Item label={t("SCANNER_STATUS_STATION")}>
-                {selectedScanner.station || "—"}
-              </Descriptions.Item>
-              <Descriptions.Item label={t("SCANNER_STATUS_DEVICE")}>
-                {selectedScanner.device_id || "—"}
-              </Descriptions.Item>
-              <Descriptions.Item label={t("SCANNER_STATUS_IP")}>
-                {selectedScanner.ip_address || "—"}
-              </Descriptions.Item>
-              <Descriptions.Item label={t("SCANNER_STATUS_VERSION")}>
-                <Tag color={releaseColor(selectedScanner.production_version)}>
-                  {selectedScanner.production_version || "—"}
-                </Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label={t("SCANNER_STATUS_LATEST_RELEASE")}>
-                {latestReleaseVersion || "—"}
-              </Descriptions.Item>
-              <Descriptions.Item label={t("SCANNER_STATUS_LAST")}>
-                {Number.isFinite(selectedScanner.lastSeen)
-                  ? formatDate.format(selectedScanner.lastSeen)
-                  : "—"}
-              </Descriptions.Item>
-            </Descriptions>
-          </>
-        )}
-      </Modal>
     </section>
   );
 }
