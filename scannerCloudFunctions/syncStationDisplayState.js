@@ -58,6 +58,13 @@ function normalizeIpv4Address(value) {
   return address && address.length <= 64 && isIPv4(address) ? address : null;
 }
 
+function normalizeProductionVersion(value) {
+  const version = typeof value === "string" ? value.trim() : "";
+  return /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)
+    ? version
+    : null;
+}
+
 function normalizeOptionalId(value) {
   return typeof value === "string" && value.trim().length > 0 && value.length <= 128
     ? value.trim()
@@ -223,7 +230,7 @@ export const syncStationDisplayState = onRequest(
         });
       }
 
-      const { room_id, station_id, location_id, device_id, ip_address } = req.body || {};
+      const { room_id, station_id, location_id, device_id, ip_address, production_version } = req.body || {};
       const stationId = normalizeStation(station_id);
 
       if (!stationId) {
@@ -258,6 +265,8 @@ export const syncStationDisplayState = onRequest(
             const ipAddress = normalizeIpv4Address(ip_address);
             if (roomId) statusRecord.room_id = roomId;
             if (ipAddress) statusRecord.ip_address = ipAddress;
+            const productionVersion = normalizeProductionVersion(production_version);
+            if (productionVersion) statusRecord.production_version = productionVersion;
 
             await db.collection("scanner_status").doc(key).set(statusRecord, {
               merge: true,
