@@ -2,6 +2,12 @@
 
 Las versiones con sufijos de letras son versiones candidatas que no se han implementado en producción. Las versiones sin sufijos de letras son las versiones de producción que incluyen los cambios de las versiones candidatas (si han sido aprobados).
 
+## V4.0.0B
+
+- Se añadió una página de estado de escáneres en Administración con bandas de contacto verde, marrón y negro según el intervalo de sondeo.
+- Se restringió la lectura de los registros al personal de Administración y se incluyeron instrucciones de sondeo en la respuesta al escaneo para mantener los reportes periódicos a la nube.
+- Se mejoraron el espaciado y la distinción visual de las opciones de navegación de Administración.
+
 ## V4.0.0A
 
 - Se reorganizó Administración en páginas dedicadas con navegación común.

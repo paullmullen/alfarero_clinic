@@ -30,11 +30,15 @@ service cloud.firestore {
         email.matches("[a-z0-9.!#$%&'*+=?^_`{|}~-]+@[a-z0-9-]+([.][a-z0-9-]+)+");
     }
 
+    match /scanner_status/{id} {
+      allow read: if hasSettingsPermission();
+    }
+
     // Preserve existing app access outside protected collections.
     match /{collection}/{document=**} {
       allow read, write: if !(collection in [
         'analytics_records', 'analytics_daily', 'analytics_dirty_days',
-        'analytics_ingestion', 'analytics_reports', 'users', 'report_observers'
+        'analytics_ingestion', 'analytics_reports', 'users', 'report_observers', 'scanner_status'
       ]);
     }
   }

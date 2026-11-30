@@ -211,7 +211,7 @@ export const syncStationDisplayState = onRequest(
         });
       }
 
-      const { room_id, station_id, location_id } = req.body || {};
+      const { room_id, station_id, location_id, device_id } = req.body || {};
       const stationId = normalizeStation(station_id);
 
       if (!stationId) {
@@ -220,6 +220,35 @@ export const syncStationDisplayState = onRequest(
           error: "station_id required",
         });
       }
+
+      const sendState = async (response) => {
+        if (
+          [location_id, stationId, device_id].every(
+            (value) =>
+              typeof value === "string" &&
+              value.trim().length > 0 &&
+              value.length <= 128,
+          )
+        ) {
+          const key = Buffer.from(
+            JSON.stringify([location_id, stationId, device_id]),
+          ).toString("base64url");
+
+          try {
+            await db.collection("scanner_status").doc(key).set({
+              location_id,
+              station_id: stationId,
+              device_id,
+              last_seen_at: admin.firestore.FieldValue.serverTimestamp(),
+              interval_ms: response.polling.recommended_interval_ms,
+            });
+          } catch (error) {
+            console.warn("Scanner status update failed", error.code);
+          }
+        }
+
+        return res.status(200).json(response);
+      };
 
       let query = db.collection("patients").where("complete", "==", false);
 
@@ -238,7 +267,7 @@ export const syncStationDisplayState = onRequest(
         if (!hasRecentActivity) {
           const statusCode = "closed";
 
-          return res.status(200).json(
+          return await sendState(
             buildResponse({
               statusCode,
               hasActivePatients,
@@ -254,7 +283,7 @@ export const syncStationDisplayState = onRequest(
 
         const statusCode = "available";
 
-        return res.status(200).json(
+        return await sendState(
           buildResponse({
             statusCode,
             hasActivePatients: true,
@@ -302,7 +331,7 @@ export const syncStationDisplayState = onRequest(
       if (inProcessMatch) {
         const statusCode = "in_process";
 
-        return res.status(200).json(
+        return await sendState(
           buildResponse({
             statusCode,
             hasActivePatients,
@@ -321,7 +350,7 @@ export const syncStationDisplayState = onRequest(
       if (waitingMatch) {
         const statusCode = "patient_waiting";
 
-        return res.status(200).json(
+        return await sendState(
           buildResponse({
             statusCode,
             hasActivePatients,
@@ -338,7 +367,7 @@ export const syncStationDisplayState = onRequest(
 
       const statusCode = "available";
 
-      return res.status(200).json(
+      return await sendState(
         buildResponse({
           statusCode,
           hasActivePatients,

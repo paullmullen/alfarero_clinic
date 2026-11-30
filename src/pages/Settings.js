@@ -13,6 +13,7 @@ import KnownPatientsUploader from "./settings/sections/KnownPatientsUploader";
 import OrganizationsManager from "./settings/sections/OrganizationsManagter";
 import VisitTypesManager from "./settings/sections/VisitTypesManager";
 import ScannerSettings from "./settings/sections/ScannerSettings";
+import ScannerStatus from "./settings/sections/ScannerStatus";
 
 import { useStations } from "./settings/hooks/useStations";
 import { useLocations } from "./settings/hooks/useLocations";
@@ -38,6 +39,7 @@ const adminPages = [
   { path: "", label: "ADMIN_HOME" },
   { path: "locations", label: "ADMIN_LOCATIONS", description: "ADMIN_LOCATIONS_HELP" },
   { path: "scanners", label: "ADMIN_SCANNERS", description: "SETTINGS_GROUP_SCANNER_DESCRIPTION" },
+  { path: "scanner-status", label: "ADMIN_SCANNER_STATUS", description: "ADMIN_SCANNER_STATUS_DESCRIPTION" },
   { path: "users", label: "SETTINGS_GROUP_USERS", description: "SETTINGS_GROUP_USERS_DESCRIPTION" },
   { path: "data", label: "ADMIN_DATA", description: "SETTINGS_GROUP_DATA_DESCRIPTION" },
 ];
@@ -99,6 +101,7 @@ const pageComponents = {
   "": AdminHome,
   locations: LocationsAndCare,
   scanners: ScannerSettings,
+  "scanner-status": ScannerStatus,
   users: UsersAndAccess,
   data: KnownPatientsUploader,
 };
@@ -111,11 +114,27 @@ export default function Settings() {
     <div style={{ maxWidth: 1200, margin: "0 auto" }}>
       <Title level={1}>{t("SETTINGS")}</Title>
       <nav aria-label={t("SETTINGS")} style={{ marginBottom: 24 }}>
-        <Space wrap>
+        <Space wrap size={[12, 12]}>
           {adminPages.map(({ path, label }) => (
-            <NavLink key={path} to={pageUrl(path)} end className={({ isActive }) =>
-              `ant-btn ant-btn-${isActive ? "primary" : "default"}`
-            }>
+            <NavLink
+              key={path}
+              to={pageUrl(path)}
+              end
+              style={({ isActive }) => ({
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: 40,
+                padding: "8px 14px",
+                border: `1px solid ${isActive ? "#1677ff" : "#d9d9d9"}`,
+                borderRadius: 6,
+                backgroundColor: isActive ? "#1677ff" : "#ffffff",
+                color: isActive ? "#ffffff" : "#334155",
+                fontWeight: isActive ? 600 : 500,
+                lineHeight: 1.4,
+                textDecoration: "none",
+                whiteSpace: "nowrap",
+              })}
+            >
               {t(label)}
             </NavLink>
           ))}

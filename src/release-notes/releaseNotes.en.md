@@ -2,6 +2,12 @@
 
 Releases with letter suffixes are candidate releases not pushed to production. Releases without letter suffixes are the production releases that include the candidate changes (if approved).
 
+## V4.0.0B
+
+- Added an Admin scanner status page with polling-relative green, brown, and black contact-age bands.
+- Kept scanner status records restricted to Admin readers and returned polling guidance after scans so scheduled cloud heartbeats continue.
+- Improved the spacing and visual distinction of Admin navigation options.
+
 ## V4.0.0A
 
 - Reorganized Administration into dedicated pages with shared navigation.
