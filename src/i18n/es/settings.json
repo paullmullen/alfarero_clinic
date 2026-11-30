@@ -80,5 +80,6 @@
   "AUTO_PRINT_PLACEHOLDER": "Seleccione estaciones",
   "AUTO_PRINT_SAVE_FAILED": "No se pudo guardar la configuración de impresión automática. Inténtelo de nuevo.",
   "BACK_TO_SETTINGS": "Volver a Administración",
-  "SCANNER_STATUS_VERSION": "Versión de software"
+  "SCANNER_STATUS_VERSION": "Versión de software",
+  "SCANNER_STATUS_LATEST_RELEASE": "Última versión aprobada"
 }
