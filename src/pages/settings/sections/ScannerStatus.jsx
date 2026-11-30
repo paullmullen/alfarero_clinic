@@ -176,6 +176,9 @@ export default function ScannerStatus({ t }) {
               <Descriptions.Item label={t("SCANNER_STATUS_IP")}>
                 {selectedScanner.ip_address || "—"}
               </Descriptions.Item>
+              <Descriptions.Item label={t("SCANNER_STATUS_VERSION")}>
+                {selectedScanner.production_version || "—"}
+              </Descriptions.Item>
               <Descriptions.Item label={t("SCANNER_STATUS_LAST")}>
                 {Number.isFinite(selectedScanner.lastSeen)
                   ? formatDate.format(selectedScanner.lastSeen)
