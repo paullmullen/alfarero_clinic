@@ -2,6 +2,7 @@ import React, { Suspense, useState, useEffect } from "react";
 import {
   Row,
   Col,
+  Alert,
   Typography,
   Input,
   InputNumber,
@@ -68,6 +69,8 @@ export default function LocationsManager({
   const [draftPrintServerPorts, setDraftPrintServerPorts] = useState({});
   const [draftPrinterHosts, setDraftPrinterHosts] = useState({});
   const [draftPrinterPorts, setDraftPrinterPorts] = useState({});
+  const [printerTestResults, setPrinterTestResults] = useState({});
+  const [testingPrinterIds, setTestingPrinterIds] = useState({});
 
   useEffect(() => {
     const nextNames = {};
@@ -172,6 +175,135 @@ export default function LocationsManager({
 
     if (draft !== current) {
       commitPrinting(location, { ticketPrinterPort: draft });
+    }
+  };
+
+  const testPrinterPort = async (
+    locationId,
+    serverUrl,
+    configuredHost,
+    configuredPort,
+  ) => {
+    const printerHost = String(configuredHost || "").trim();
+    const printerPort = Number(configuredPort || 9100);
+
+    if (!serverUrl) {
+      setPrinterTestResults((prev) => ({
+        ...prev,
+        [locationId]: { type: "error", key: "TICKET_PRINTER_TEST_NO_SERVER" },
+      }));
+      return;
+    }
+
+    if (!printerHost) {
+      setPrinterTestResults((prev) => ({
+        ...prev,
+        [locationId]: { type: "error", key: "TICKET_PRINTER_TEST_NO_PRINTER" },
+      }));
+      return;
+    }
+
+    setTestingPrinterIds((prev) => ({ ...prev, [locationId]: true }));
+    setPrinterTestResults((prev) => ({
+      ...prev,
+      [locationId]: { type: "info", key: "TICKET_PRINTER_TEST_RUNNING" },
+    }));
+
+    try {
+      const response = await fetch(`${serverUrl}/printer-status`, {
+        cache: "no-store",
+      });
+
+      if (response.status === 404) {
+        setPrinterTestResults((prev) => ({
+          ...prev,
+          [locationId]: {
+            type: "error",
+            key: "TICKET_PRINTER_TEST_UNSUPPORTED",
+          },
+        }));
+        return;
+      }
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        result = null;
+      }
+
+      if (!response.ok || result?.service !== "multimedica-local-print-server") {
+        setPrinterTestResults((prev) => ({
+          ...prev,
+          [locationId]: {
+            type: "error",
+            key: "TICKET_PRINTER_TEST_UNSUPPORTED",
+          },
+        }));
+        return;
+      }
+
+      if (!result.printer_host_configured || !result.printer_host) {
+        setPrinterTestResults((prev) => ({
+          ...prev,
+          [locationId]: {
+            type: "error",
+            key: "TICKET_PRINTER_TEST_NOT_CONFIGURED",
+          },
+        }));
+        return;
+      }
+
+      const expectedHost = printerHost.toLowerCase();
+      const serverHost = String(result.printer_host).trim().toLowerCase();
+      const expectedTarget = `${printerHost}:${printerPort}`;
+      const serverTarget = `${result.printer_host}:${result.printer_port}`;
+
+      if (expectedHost !== serverHost || printerPort !== Number(result.printer_port)) {
+        setPrinterTestResults((prev) => ({
+          ...prev,
+          [locationId]: {
+            type: "warning",
+            key: "TICKET_PRINTER_TEST_TARGET_MISMATCH",
+            values: { expectedTarget, serverTarget },
+          },
+        }));
+        return;
+      }
+
+      if (result.reachable) {
+        setPrinterTestResults((prev) => ({
+          ...prev,
+          [locationId]: {
+            type: "success",
+            key: "TICKET_PRINTER_TEST_SUCCESS",
+            values: { target: serverTarget },
+          },
+        }));
+        return;
+      }
+
+      setPrinterTestResults((prev) => ({
+        ...prev,
+        [locationId]: {
+          type: "error",
+          key: "TICKET_PRINTER_TEST_FAILED",
+          values: {
+            target: serverTarget,
+            error: result.error || "connection_failed",
+          },
+        },
+      }));
+    } catch {
+      setPrinterTestResults((prev) => ({
+        ...prev,
+        [locationId]: {
+          type: "error",
+          key: "TICKET_PRINTER_TEST_SERVER_UNREACHABLE",
+        },
+      }));
+    } finally {
+      setTestingPrinterIds((prev) => ({ ...prev, [locationId]: false }));
     }
   };
 
@@ -459,6 +591,34 @@ export default function LocationsManager({
                           style={{ width: "100%" }}
                         />
                       </FormField>
+
+                      <Space direction="vertical" style={{ width: "100%" }}>
+                        <Button
+                          loading={Boolean(testingPrinterIds[location.id])}
+                          disabled={!printServerUrlPreview || !ticketPrinterHost}
+                          onClick={() =>
+                            testPrinterPort(
+                              location.id,
+                              printServerUrlPreview,
+                              ticketPrinterHost,
+                              ticketPrinterPort,
+                            )
+                          }
+                        >
+                          {t("TICKET_PRINTER_TEST_BUTTON") ||
+                            "Test printer connection"}
+                        </Button>
+                        {printerTestResults[location.id] && (
+                          <Alert
+                            showIcon
+                            type={printerTestResults[location.id].type}
+                            message={t(
+                              printerTestResults[location.id].key,
+                              printerTestResults[location.id].values,
+                            )}
+                          />
+                        )}
+                      </Space>
 
                       <Text type="secondary">
                         {t("TICKET_PRINTER_URL_PREVIEW") ||

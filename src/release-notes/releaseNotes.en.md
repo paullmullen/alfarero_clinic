@@ -2,6 +2,10 @@
 
 Releases with letter suffixes are candidate releases not pushed to production. Releases without letter suffixes are the production releases that include the candidate changes (if approved).
 
+## V4.0.0F
+
+- Add a non-printing TCP connection test for the configured thermal printer to the Admin location settings.
+
 ## V4.0.0E
 
 - Consolidate scanner identity details and release comparison in the Admin status table, removing the duplicate identity popup.
