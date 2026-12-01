@@ -2,6 +2,18 @@
 
 Las versiones con sufijos de letras son versiones candidatas que no se han implementado en producción. Las versiones sin sufijos de letras son las versiones de producción que incluyen los cambios de las versiones candidatas (si han sido aprobados).
 
+## V4.0.0E
+
+- Se consolidan los datos de identidad y la comparación de versiones del escáner en la tabla de estado de Administración y se elimina la ventana duplicada.
+
+## V4.0.0D
+
+- Se añade la versión de software de producción reportada por cada escáner al estado de Administración y se compara con la última versión aprobada.
+
+## V4.0.0C
+
+- Se añadieron las direcciones IP locales de los escáneres a la tabla de Administración y una ventana “Mostrar identidad” con la última ubicación, sala, estación, equipo, dirección IP y hora de contacto con la nube reportadas por cada escáner.
+
 ## V4.0.0B
 
 - Se añadió una página de estado de escáneres en Administración con bandas de contacto verde, marrón y negro según el intervalo de sondeo.

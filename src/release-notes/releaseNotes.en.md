@@ -2,6 +2,18 @@
 
 Releases with letter suffixes are candidate releases not pushed to production. Releases without letter suffixes are the production releases that include the candidate changes (if approved).
 
+## V4.0.0E
+
+- Consolidate scanner identity details and release comparison in the Admin status table, removing the duplicate identity popup.
+
+## V4.0.0D
+
+- Add each scanner's reported production software version to the Admin status view and compare it with the latest approved scanner release.
+
+## V4.0.0C
+
+- Added scanner LAN IP addresses to the Admin status table and a “Show identity” popup with each scanner’s latest reported location, room, station, device, IP address, and cloud-contact time.
+
 ## V4.0.0B
 
 - Added an Admin scanner status page with polling-relative green, brown, and black contact-age bands.

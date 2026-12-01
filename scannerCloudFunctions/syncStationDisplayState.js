@@ -1,6 +1,7 @@
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import admin from "firebase-admin";
+import { isIPv4 } from "node:net";
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -50,6 +51,24 @@ function getBearerToken(req) {
   const header = req.get("authorization") || "";
   const match = header.match(/^Bearer\s+(.+)$/i);
   return match ? match[1] : null;
+}
+
+function normalizeIpv4Address(value) {
+  const address = typeof value === "string" ? value.trim() : "";
+  return address && address.length <= 64 && isIPv4(address) ? address : null;
+}
+
+function normalizeProductionVersion(value) {
+  const version = typeof value === "string" ? value.trim() : "";
+  return /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)
+    ? version
+    : null;
+}
+
+function normalizeOptionalId(value) {
+  return typeof value === "string" && value.trim().length > 0 && value.length <= 128
+    ? value.trim()
+    : null;
 }
 
 function normalizeStation(value) {
@@ -211,7 +230,7 @@ export const syncStationDisplayState = onRequest(
         });
       }
 
-      const { room_id, station_id, location_id, device_id } = req.body || {};
+      const { room_id, station_id, location_id, device_id, ip_address, production_version } = req.body || {};
       const stationId = normalizeStation(station_id);
 
       if (!stationId) {
@@ -235,12 +254,22 @@ export const syncStationDisplayState = onRequest(
           ).toString("base64url");
 
           try {
-            await db.collection("scanner_status").doc(key).set({
+            const statusRecord = {
               location_id,
               station_id: stationId,
               device_id,
               last_seen_at: admin.firestore.FieldValue.serverTimestamp(),
               interval_ms: response.polling.recommended_interval_ms,
+            };
+            const roomId = normalizeOptionalId(room_id);
+            const ipAddress = normalizeIpv4Address(ip_address);
+            if (roomId) statusRecord.room_id = roomId;
+            if (ipAddress) statusRecord.ip_address = ipAddress;
+            const productionVersion = normalizeProductionVersion(production_version);
+            if (productionVersion) statusRecord.production_version = productionVersion;
+
+            await db.collection("scanner_status").doc(key).set(statusRecord, {
+              merge: true,
             });
           } catch (error) {
             console.warn("Scanner status update failed", error.code);

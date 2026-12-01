@@ -4,6 +4,8 @@
   "SCANNER_STATUS_LOCATION": "Ubicación",
   "SCANNER_STATUS_STATION": "Estación",
   "SCANNER_STATUS_DEVICE": "Equipo",
+  "SCANNER_STATUS_IP": "Dirección IP",
+  "SCANNER_STATUS_ROOM": "Sala",
   "SCANNER_STATUS_LAST": "Último contacto",
   "SCANNER_STATUS_CONNECTION": "Conexión con la nube",
   "SCANNER_STATUS_RECENT": "Comunicando",
@@ -74,5 +76,7 @@
   "AUTO_PRINT_HELP": "Al guardar un nuevo paciente, se imprime un ticket si su Plan de Atención incluye alguna estación seleccionada. Sin selección, no hay impresión automática. La impresión manual sigue disponible.",
   "AUTO_PRINT_PLACEHOLDER": "Seleccione estaciones",
   "AUTO_PRINT_SAVE_FAILED": "No se pudo guardar la configuración de impresión automática. Inténtelo de nuevo.",
-  "BACK_TO_SETTINGS": "Volver a Administración"
+  "BACK_TO_SETTINGS": "Volver a Administración",
+  "SCANNER_STATUS_VERSION": "Versión de software",
+  "SCANNER_STATUS_LATEST_RELEASE": "Última versión aprobada"
 }
