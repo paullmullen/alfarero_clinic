@@ -78,5 +78,14 @@
   "AUTO_PRINT_SAVE_FAILED": "No se pudo guardar la configuración de impresión automática. Inténtelo de nuevo.",
   "BACK_TO_SETTINGS": "Volver a Administración",
   "SCANNER_STATUS_VERSION": "Versión de software",
-  "SCANNER_STATUS_LATEST_RELEASE": "Última versión aprobada"
+  "SCANNER_STATUS_LATEST_RELEASE": "Última versión aprobada",
+  "SCANNER_STATUS_ACTION": "Acción",
+  "SCANNER_STATUS_ARCHIVE": "Archivar",
+  "SCANNER_STATUS_RESTORE": "Restaurar",
+  "SCANNER_STATUS_CONFIRM_ARCHIVE": "¿Archivar esta identidad del escáner? Se ocultará de la lista activa, pero seguirá disponible en la vista de archivados.",
+  "SCANNER_STATUS_ARCHIVE_ERROR": "No se pudo actualizar el estado de archivo del escáner. Inténtelo de nuevo.",
+  "SCANNER_STATUS_SHOW_ARCHIVED": "Ver identidades archivadas ({{count}})",
+  "SCANNER_STATUS_SHOW_ACTIVE": "Ver identidades activas ({{count}})",
+  "SCANNER_STATUS_EMPTY_ARCHIVED": "No hay identidades de escáner archivadas.",
+  "SCANNER_STATUS_CANCEL": "Cancelar"
 }
