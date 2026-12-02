@@ -78,5 +78,14 @@
   "AUTO_PRINT_SAVE_FAILED": "Could not save the automatic printing settings. Please try again.",
   "BACK_TO_SETTINGS": "Back to Admin",
   "SCANNER_STATUS_VERSION": "Software version",
-  "SCANNER_STATUS_LATEST_RELEASE": "Latest approved release"
+  "SCANNER_STATUS_LATEST_RELEASE": "Latest approved release",
+  "SCANNER_STATUS_ACTION": "Action",
+  "SCANNER_STATUS_ARCHIVE": "Archive",
+  "SCANNER_STATUS_RESTORE": "Restore",
+  "SCANNER_STATUS_CONFIRM_ARCHIVE": "Archive this scanner identity? It will be hidden from the active list but remain available in the archived view.",
+  "SCANNER_STATUS_ARCHIVE_ERROR": "Could not update scanner archive status. Please try again.",
+  "SCANNER_STATUS_SHOW_ARCHIVED": "Show archived identities ({{count}})",
+  "SCANNER_STATUS_SHOW_ACTIVE": "Show active identities ({{count}})",
+  "SCANNER_STATUS_EMPTY_ARCHIVED": "No archived scanner identities.",
+  "SCANNER_STATUS_CANCEL": "Cancel"
 }
