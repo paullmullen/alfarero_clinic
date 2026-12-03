@@ -32,6 +32,10 @@ service cloud.firestore {
 
     match /scanner_status/{id} {
       allow read: if hasSettingsPermission();
+      allow update: if hasSettingsPermission() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archived_at']) &&
+        (!request.resource.data.keys().hasAny(['archived_at']) ||
+          request.resource.data.archived_at is timestamp);
     }
 
     // Preserve existing app access outside protected collections.

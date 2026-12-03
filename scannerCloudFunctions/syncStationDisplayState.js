@@ -260,6 +260,7 @@ export const syncStationDisplayState = onRequest(
               device_id,
               last_seen_at: admin.firestore.FieldValue.serverTimestamp(),
               interval_ms: response.polling.recommended_interval_ms,
+              archived_at: admin.firestore.FieldValue.delete(),
             };
             const roomId = normalizeOptionalId(room_id);
             const ipAddress = normalizeIpv4Address(ip_address);

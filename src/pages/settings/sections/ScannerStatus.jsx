@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, Table, Tag, Typography } from "antd";
-import { collection, onSnapshot } from "firebase/firestore";
+import { Alert, Button, Popconfirm, Space, Table, Tag, Typography } from "antd";
+import { collection, deleteField, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { useTranslation } from "react-i18next";
 import { firestore } from "../../../helpers/firebaseConfig";
 import { useLocations } from "../hooks/useLocations";
@@ -18,9 +18,26 @@ export default function ScannerStatus({ t }) {
   const [loadError, setLoadError] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [latestReleaseVersion, setLatestReleaseVersion] = useState(null);
+  const [showArchived, setShowArchived] = useState(false);
+  const [archiveError, setArchiveError] = useState(false);
+  const [updatingKey, setUpdatingKey] = useState(null);
   const releaseColor = (version) => {
     if (!version || !latestReleaseVersion) return undefined;
     return version === latestReleaseVersion ? "green" : "orange";
+  };
+
+  const setArchived = async (device, archived) => {
+    setUpdatingKey(device.key);
+    setArchiveError(false);
+    try {
+      await updateDoc(doc(firestore, "scanner_status", device.key), {
+        archived_at: archived ? serverTimestamp() : deleteField(),
+      });
+    } catch (_error) {
+      setArchiveError(true);
+    } finally {
+      setUpdatingKey(null);
+    }
   };
 
   useEffect(() => {
@@ -113,6 +130,10 @@ export default function ScannerStatus({ t }) {
         String(a.device_id || "").localeCompare(String(b.device_id || "")),
     );
 
+  const activeRows = rows.filter((row) => !row.archived_at);
+  const archivedRows = rows.filter((row) => Boolean(row.archived_at));
+  const visibleRows = showArchived ? archivedRows : activeRows;
+
   const columns = [
     { title: t("SCANNER_STATUS_LOCATION"), dataIndex: "location" },
     { title: t("SCANNER_STATUS_ROOM"), dataIndex: "room_id", render: (room) => room || "—" },
@@ -143,6 +164,35 @@ export default function ScannerStatus({ t }) {
       render: (lastSeen) =>
         Number.isFinite(lastSeen) ? formatDate.format(lastSeen) : "—",
     },
+    {
+      title: t("SCANNER_STATUS_ACTION"),
+      key: "archiveAction",
+      render: (_value, row) =>
+        row.archived_at ? (
+          <Button
+            type="link"
+            loading={updatingKey === row.key}
+            onClick={() => void setArchived(row, false)}
+          >
+            {t("SCANNER_STATUS_RESTORE")}
+          </Button>
+        ) : (
+          <Popconfirm
+            title={t("SCANNER_STATUS_CONFIRM_ARCHIVE")}
+            okText={t("SCANNER_STATUS_ARCHIVE")}
+            cancelText={t("SCANNER_STATUS_CANCEL")}
+            onConfirm={() => void setArchived(row, true)}
+          >
+            <Button
+              type="link"
+              disabled={row.status === "RECENT"}
+              loading={updatingKey === row.key}
+            >
+              {t("SCANNER_STATUS_ARCHIVE")}
+            </Button>
+          </Popconfirm>
+        ),
+    },
   ];
 
   return (
@@ -156,15 +206,38 @@ export default function ScannerStatus({ t }) {
       {loadError ? (
         <Alert type="error" showIcon message={t("SCANNER_STATUS_ERROR")} />
       ) : (
-        <Table
-          size="small"
-          loading={devices === null}
-          columns={columns}
-          dataSource={rows}
-          pagination={false}
-          scroll={{ x: "max-content" }}
-          locale={{ emptyText: t("SCANNER_STATUS_EMPTY") }}
-        />
+        <>
+          {archiveError && (
+            <Alert
+              type="error"
+              showIcon
+              message={t("SCANNER_STATUS_ARCHIVE_ERROR")}
+              style={{ marginBottom: 12 }}
+            />
+          )}
+          <Space style={{ marginBottom: 12 }}>
+            <Button onClick={() => setShowArchived((value) => !value)}>
+              {showArchived
+                ? t("SCANNER_STATUS_SHOW_ACTIVE", { count: activeRows.length })
+                : t("SCANNER_STATUS_SHOW_ARCHIVED", { count: archivedRows.length })}
+            </Button>
+          </Space>
+          <Table
+            size="small"
+            loading={devices === null}
+            columns={columns}
+            dataSource={visibleRows}
+            pagination={false}
+            scroll={{ x: "max-content" }}
+            locale={{
+              emptyText: t(
+                showArchived
+                  ? "SCANNER_STATUS_EMPTY_ARCHIVED"
+                  : "SCANNER_STATUS_EMPTY",
+              ),
+            }}
+          />
+        </>
       )}
     </section>
   );

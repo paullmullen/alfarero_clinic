@@ -2,6 +2,10 @@
 
 Releases with letter suffixes are candidate releases not pushed to production. Releases without letter suffixes are the production releases that include the candidate changes (if approved).
 
+## V4.0.0G
+
+- Add reversible archive controls for stale scanner identities in Admin while retaining their status documents. A new heartbeat restores an archived identity to the active list.
+
 ## V4.0.0F
 
 - Add a non-printing TCP connection test for the configured thermal printer to the Admin location settings.
