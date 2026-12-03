@@ -6,7 +6,7 @@ import { firestore } from "../../../helpers/firebaseConfig";
 import { useLocations } from "../hooks/useLocations";
 import { useStations } from "../hooks/useStations";
 
-const DEFAULT_INTERVAL_MS = 30 * 60 * 1000;
+const DEFAULT_INTERVAL_MS = 30 * 1000;
 const APPROVED_RELEASE_URL =
   "https://raw.githubusercontent.com/paullmullen/multimedica-scanner/main/release-output/approved-production-release.json";
 
@@ -84,7 +84,7 @@ export default function ScannerStatus({ t }) {
       const lastSeen = device.last_seen_at?.toMillis?.();
       const interval =
         Number.isFinite(device.interval_ms) && device.interval_ms > 0
-          ? device.interval_ms
+          ? Math.min(device.interval_ms, DEFAULT_INTERVAL_MS)
           : DEFAULT_INTERVAL_MS;
       const age = Number.isFinite(lastSeen) ? Math.max(0, now - lastSeen) : null;
       const recent = age !== null && age < interval * 2;
