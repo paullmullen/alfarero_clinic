@@ -1,6 +1,7 @@
 {
   "SCANNER_HISTORY_ACTION": "Scan history",
-  "SCANNER_HISTORY_TITLE": "Recent scans · {{device}}",
+  "SCANNER_STATUS_DETAILS": "Details",
+  "SCANNER_STATUS_DETAILS_TITLE": "Scanner details · {{device}}",
   "SCANNER_HISTORY_COUNT": "Scans to show",
   "SCANNER_HISTORY_RECEIVED": "Received (Guatemala time)",
   "SCANNER_HISTORY_RESULT": "Processing result",
