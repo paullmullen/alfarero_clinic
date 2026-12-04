@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, Button, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from "antd";
+import { Alert, Button, Descriptions, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from "antd";
 import { collection, deleteField, doc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { useTranslation } from "react-i18next";
 import { firestore } from "../../../helpers/firebaseConfig";
@@ -10,7 +10,7 @@ const DEFAULT_INTERVAL_MS = 30 * 1000;
 const APPROVED_RELEASE_URL =
   "https://raw.githubusercontent.com/paullmullen/multimedica-scanner/main/release-output/approved-production-release.json";
 
-function ScanHistory({ deviceId, formatDate, t, onClose }) {
+function ScanHistory({ deviceId, formatDate, t }) {
   const [count, setCount] = useState(10);
   const [scans, setScans] = useState(null);
   const [loadError, setLoadError] = useState(false);
@@ -53,13 +53,8 @@ function ScanHistory({ deviceId, formatDate, t, onClose }) {
   ];
 
   return (
-    <Modal
-      open
-      title={t("SCANNER_HISTORY_TITLE", { device: deviceId })}
-      footer={null}
-      onCancel={onClose}
-      width={720}
-    >
+    <>
+      <Typography.Title level={5}>{t("SCANNER_HISTORY_ACTION")}</Typography.Title>
       <Space style={{ marginBottom: 12 }}>
         <label htmlFor="scanner-history-count">{t("SCANNER_HISTORY_COUNT")}</label>
         <Select
@@ -86,7 +81,7 @@ function ScanHistory({ deviceId, formatDate, t, onClose }) {
           locale={{ emptyText: t("SCANNER_HISTORY_EMPTY") }}
         />
       )}
-    </Modal>
+    </>
   );
 }
 
@@ -101,7 +96,7 @@ export default function ScannerStatus({ t }) {
   const [showArchived, setShowArchived] = useState(false);
   const [archiveError, setArchiveError] = useState(false);
   const [updatingKey, setUpdatingKey] = useState(null);
-  const [historyDevice, setHistoryDevice] = useState(null);
+  const [detailsKey, setDetailsKey] = useState(null);
   const releaseColor = (version) => {
     if (!version || !latestReleaseVersion) return undefined;
     return version === latestReleaseVersion ? "green" : "orange";
@@ -214,22 +209,13 @@ export default function ScannerStatus({ t }) {
   const activeRows = rows.filter((row) => !row.archived_at);
   const archivedRows = rows.filter((row) => Boolean(row.archived_at));
   const visibleRows = showArchived ? archivedRows : activeRows;
+  const selectedScanner = rows.find(({ key }) => key === detailsKey);
 
   const columns = [
     { title: t("SCANNER_STATUS_LOCATION"), dataIndex: "location" },
     { title: t("SCANNER_STATUS_ROOM"), dataIndex: "room_id", render: (room) => room || "—" },
     { title: t("SCANNER_STATUS_STATION"), dataIndex: "station" },
     { title: t("SCANNER_STATUS_DEVICE"), dataIndex: "device_id" },
-    {
-      title: t("SCANNER_STATUS_VERSION"),
-      dataIndex: "production_version",
-      render: (version) => <Tag color={releaseColor(version)}>{version || "—"}</Tag>,
-    },
-    {
-      title: t("SCANNER_STATUS_IP"),
-      dataIndex: "ip_address",
-      render: (ipAddress) => ipAddress || "—",
-    },
     {
       title: t("SCANNER_STATUS_CONNECTION"),
       dataIndex: "status",
@@ -246,54 +232,72 @@ export default function ScannerStatus({ t }) {
         Number.isFinite(lastSeen) ? formatDate.format(lastSeen) : "—",
     },
     {
-      title: t("SCANNER_HISTORY_ACTION"),
-      key: "scanHistory",
-      render: (_value, { device_id }) => (
-        <Button type="link" disabled={!device_id} onClick={() => setHistoryDevice(device_id)}>
-          {t("SCANNER_HISTORY_ACTION")}
+      title: t("SCANNER_STATUS_ACTION"),
+      key: "details",
+      render: (_value, row) => (
+        <Button type="link" onClick={() => {
+          setArchiveError(false);
+          setDetailsKey(row.key);
+        }}>
+          {t("SCANNER_STATUS_DETAILS")}
         </Button>
       ),
-    },
-    {
-      title: t("SCANNER_STATUS_ACTION"),
-      key: "archiveAction",
-      render: (_value, row) =>
-        row.archived_at ? (
-          <Button
-            type="link"
-            loading={updatingKey === row.key}
-            onClick={() => void setArchived(row, false)}
-          >
-            {t("SCANNER_STATUS_RESTORE")}
-          </Button>
-        ) : (
-          <Popconfirm
-            title={t("SCANNER_STATUS_CONFIRM_ARCHIVE")}
-            okText={t("SCANNER_STATUS_ARCHIVE")}
-            cancelText={t("SCANNER_STATUS_CANCEL")}
-            onConfirm={() => void setArchived(row, true)}
-          >
-            <Button
-              type="link"
-              disabled={row.status === "RECENT"}
-              loading={updatingKey === row.key}
-            >
-              {t("SCANNER_STATUS_ARCHIVE")}
-            </Button>
-          </Popconfirm>
-        ),
     },
   ];
 
   return (
     <section aria-labelledby="scanner-status-title">
-      {historyDevice && (
-        <ScanHistory
-          deviceId={historyDevice}
-          formatDate={formatDate}
-          t={t}
-          onClose={() => setHistoryDevice(null)}
-        />
+      {selectedScanner && (
+        <Modal
+          open
+          title={t("SCANNER_STATUS_DETAILS_TITLE", { device: selectedScanner.device_id || "-" })}
+          onCancel={() => setDetailsKey(null)}
+          width={720}
+          footer={selectedScanner.archived_at ? (
+            <Button
+              loading={updatingKey === selectedScanner.key}
+              onClick={() => void setArchived(selectedScanner, false)}
+            >
+              {t("SCANNER_STATUS_RESTORE")}
+            </Button>
+          ) : (
+            <Popconfirm
+              title={t("SCANNER_STATUS_CONFIRM_ARCHIVE")}
+              okText={t("SCANNER_STATUS_ARCHIVE")}
+              cancelText={t("SCANNER_STATUS_CANCEL")}
+              onConfirm={() => void setArchived(selectedScanner, true)}
+            >
+              <Button
+                disabled={selectedScanner.status === "RECENT"}
+                loading={updatingKey === selectedScanner.key}
+              >
+                {t("SCANNER_STATUS_ARCHIVE")}
+              </Button>
+            </Popconfirm>
+          )}
+        >
+          {archiveError && (
+            <Alert type="error" showIcon message={t("SCANNER_STATUS_ARCHIVE_ERROR")} />
+          )}
+          <Descriptions size="small" column={1}>
+            <Descriptions.Item label={t("SCANNER_STATUS_VERSION")}>
+              <Tag color={releaseColor(selectedScanner.production_version)}>
+                {selectedScanner.production_version || "-"}
+              </Tag>
+            </Descriptions.Item>
+            <Descriptions.Item label={t("SCANNER_STATUS_IP")}>
+              {selectedScanner.ip_address || "-"}
+            </Descriptions.Item>
+          </Descriptions>
+          {selectedScanner.device_id && (
+            <ScanHistory
+              key={selectedScanner.key}
+              deviceId={selectedScanner.device_id}
+              formatDate={formatDate}
+              t={t}
+            />
+          )}
+        </Modal>
       )}
       <Typography.Paragraph type="secondary">
         {t("SCANNER_STATUS_HELP")}
@@ -305,7 +309,7 @@ export default function ScannerStatus({ t }) {
         <Alert type="error" showIcon message={t("SCANNER_STATUS_ERROR")} />
       ) : (
         <>
-          {archiveError && (
+          {archiveError && !selectedScanner && (
             <Alert
               type="error"
               showIcon
