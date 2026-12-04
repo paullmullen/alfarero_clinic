@@ -1,6 +1,7 @@
 {
   "SCANNER_HISTORY_ACTION": "Historial de lecturas",
-  "SCANNER_HISTORY_TITLE": "Lecturas recientes · {{device}}",
+  "SCANNER_STATUS_DETAILS": "Detalles",
+  "SCANNER_STATUS_DETAILS_TITLE": "Detalles del escáner · {{device}}",
   "SCANNER_HISTORY_COUNT": "Lecturas que se muestran",
   "SCANNER_HISTORY_RECEIVED": "Recepción (hora de Guatemala)",
   "SCANNER_HISTORY_RESULT": "Resultado del procesamiento",
