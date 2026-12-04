@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Descriptions, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from "antd";
-import { collection, deleteField, doc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { collection, deleteField, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { useTranslation } from "react-i18next";
 import { firestore } from "../../../helpers/firebaseConfig";
 import { useLocations } from "../hooks/useLocations";
@@ -9,6 +9,11 @@ import { useStations } from "../hooks/useStations";
 const DEFAULT_INTERVAL_MS = 30 * 1000;
 const APPROVED_RELEASE_URL =
   "https://raw.githubusercontent.com/paullmullen/multimedica-scanner/main/release-output/approved-production-release.json";
+const SCAN_STATUS_LABELS = {
+  in_process: "SCANNER_HISTORY_IN_PROCESS",
+  patient_waiting: "SCANNER_HISTORY_PATIENT_WAITING",
+  vacant: "SCANNER_HISTORY_VACANT",
+};
 
 function ScanHistory({ deviceId, formatDate, t }) {
   const [count, setCount] = useState(10);
@@ -23,14 +28,51 @@ function ScanHistory({ deviceId, formatDate, t }) {
       orderBy("received_at", "desc"),
       limit(count),
     );
-    return onSnapshot(
+    const visitNames = new Map();
+    let snapshotVersion = 0;
+    const unsubscribe = onSnapshot(
       recentScans,
-      (snapshot) => setScans(snapshot.docs.map((entry) => {
-        const { received_at, room_id, station_id, ok } = entry.data();
-        return { key: entry.id, received_at, room_id, station_id, ok };
-      })),
+      async (snapshot) => {
+        const version = ++snapshotVersion;
+        const rows = await Promise.all(snapshot.docs.map(async (entry) => {
+          const { received_at, room_id, station_id, ok, display_response, visit_id } = entry.data();
+          const storedName = display_response?.patient?.name;
+          let patientName = storedName && !["-", "—", "Paciente"].includes(storedName)
+            ? storedName
+            : null;
+          if (!patientName && visit_id && !String(visit_id).includes("/")) {
+            const visitId = String(visit_id);
+            if (!visitNames.has(visitId)) {
+              visitNames.set(visitId, getDoc(doc(firestore, "patients", visitId))
+                .then((visit) => {
+                  const patient = visit.data();
+                  return patient?.patient_name || patient?.name || patient?.full_name || null;
+                })
+                .catch(() => {
+                  visitNames.delete(visitId);
+                  return null;
+                }));
+            }
+            patientName = await visitNames.get(visitId);
+          }
+          return {
+            key: entry.id,
+            received_at,
+            room_id,
+            station_id,
+            ok,
+            patientName,
+            status: display_response?.status?.code,
+          };
+        }));
+        if (version === snapshotVersion) setScans(rows);
+      },
       () => setLoadError(true),
     );
+    return () => {
+      snapshotVersion += 1;
+      unsubscribe();
+    };
   }, [deviceId, count]);
 
   const columns = [
@@ -41,6 +83,12 @@ function ScanHistory({ deviceId, formatDate, t }) {
     },
     { title: t("SCANNER_STATUS_ROOM"), dataIndex: "room_id", render: (room) => room || "-" },
     { title: t("SCANNER_STATUS_STATION"), dataIndex: "station_id", render: (station) => station || "-" },
+    { title: t("SCANNER_HISTORY_PATIENT"), dataIndex: "patientName", render: (name) => name || "-" },
+    {
+      title: t("SCANNER_HISTORY_STATUS"),
+      dataIndex: "status",
+      render: (status) => Object.hasOwn(SCAN_STATUS_LABELS, status) ? t(SCAN_STATUS_LABELS[status]) : "-",
+    },
     {
       title: t("SCANNER_HISTORY_RESULT"),
       dataIndex: "ok",
@@ -252,7 +300,7 @@ export default function ScannerStatus({ t }) {
           open
           title={t("SCANNER_STATUS_DETAILS_TITLE", { device: selectedScanner.device_id || "-" })}
           onCancel={() => setDetailsKey(null)}
-          width={720}
+          width={960}
           footer={selectedScanner.archived_at ? (
             <Button
               loading={updatingKey === selectedScanner.key}
