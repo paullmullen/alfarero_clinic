@@ -96,7 +96,7 @@
   "SCANNER_STATUS_VERSION": "Software version",
   "SCANNER_STATUS_LATEST_RELEASE": "Latest approved release",
   "SCANNER_STATUS_ACTION": "Action",
-  "SCANNER_STATUS_ARCHIVE": "Archive",
+  "SCANNER_STATUS_ARCHIVE": "Archive this scanner",
   "SCANNER_STATUS_RESTORE": "Restore",
   "SCANNER_STATUS_CONFIRM_ARCHIVE": "Archive this scanner identity? It will be hidden from the active list but remain available in the archived view.",
   "SCANNER_STATUS_ARCHIVE_ERROR": "Could not update scanner archive status. Please try again.",
