@@ -96,7 +96,7 @@
   "SCANNER_STATUS_VERSION": "Versión de software",
   "SCANNER_STATUS_LATEST_RELEASE": "Última versión aprobada",
   "SCANNER_STATUS_ACTION": "Acción",
-  "SCANNER_STATUS_ARCHIVE": "Archivar",
+  "SCANNER_STATUS_ARCHIVE": "Archivar este escáner",
   "SCANNER_STATUS_RESTORE": "Restaurar",
   "SCANNER_STATUS_CONFIRM_ARCHIVE": "¿Archivar esta identidad del escáner? Se ocultará de la lista activa, pero seguirá disponible en la vista de archivados.",
   "SCANNER_STATUS_ARCHIVE_ERROR": "No se pudo actualizar el estado de archivo del escáner. Inténtelo de nuevo.",
