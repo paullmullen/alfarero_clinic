@@ -38,3 +38,5 @@ export {
   // receiveBarcodeUpdates,
   generateScannerCloudQr,
 };
+
+export { sendWhatsAppTest } from "./sendWhatsAppTest.js";
