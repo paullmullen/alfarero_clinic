@@ -21,7 +21,13 @@ export const sendWhatsAppTest = onCall(
     }
 
     const from = senderId.value().trim();
-    const to = recipient.value().trim();
+    const configuredRecipient = recipient.value().trim();
+    const requestedRecipient = request.data?.recipient;
+    if (requestedRecipient !== undefined &&
+        (typeof requestedRecipient !== "string" || !/^[1-9]\d{6,14}$/.test(requestedRecipient))) {
+      throw new HttpsError("invalid-argument", "Use a WhatsApp number with a country code.");
+    }
+    const to = requestedRecipient ?? configuredRecipient;
     const version = graphVersion.value().trim();
     if (!/^\d+$/.test(from) || !/^[1-9]\d{6,14}$/.test(to) || !/^v\d+\.\d+$/.test(version)) {
       throw new HttpsError("failed-precondition", "Configure the WhatsApp test sender and recipient.");
@@ -53,6 +59,7 @@ export const sendWhatsAppTest = onCall(
     if (!response.ok || !message?.id) {
       throw new HttpsError("failed-precondition", "Meta did not accept the WhatsApp test request.", {
         metaCode: Number.isInteger(result.error?.code) ? result.error.code : null,
+        metaSubcode: Number.isInteger(result.error?.error_subcode) ? result.error.error_subcode : null,
       });
     }
 
