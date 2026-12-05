@@ -1,4 +1,7 @@
 {
+  "WHATSAPP_TEST_RECIPIENTS": "Test recipients",
+  "WHATSAPP_TEST_RECIPIENT_HELP": "Enter up to five Meta-verified numbers with country codes, separated by commas or new lines. Leave blank to use the configured test number.",
+  "WHATSAPP_TEST_INVALID_RECIPIENTS": "Enter up to five valid phone numbers with country codes.",
   "WHATSAPP_TEST_SEND": "Send test message",
   "WHATSAPP_TEST_ERROR": "Could not confirm the test send.",
   "WHATSAPP_TEST_HELD": "Meta is holding the message for review.",
