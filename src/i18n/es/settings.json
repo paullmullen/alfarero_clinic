@@ -1,4 +1,7 @@
 {
+  "WHATSAPP_TEST_RECIPIENTS": "Destinatarios de prueba",
+  "WHATSAPP_TEST_RECIPIENT_HELP": "Ingresa hasta cinco números verificados en Meta con código de país, separados por comas o saltos de línea. Deja el campo vacío para usar el número de prueba configurado.",
+  "WHATSAPP_TEST_INVALID_RECIPIENTS": "Ingresa hasta cinco números válidos con código de país.",
   "WHATSAPP_TEST_SEND": "Enviar mensaje de prueba",
   "WHATSAPP_TEST_ERROR": "No se pudo confirmar el envío de prueba.",
   "WHATSAPP_TEST_HELD": "Meta está revisando el mensaje.",
