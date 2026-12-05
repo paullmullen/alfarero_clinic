@@ -1,4 +1,8 @@
 {
+  "WHATSAPP_TEST_SEND": "Enviar mensaje de prueba",
+  "WHATSAPP_TEST_ERROR": "No se pudo confirmar el envío de prueba.",
+  "WHATSAPP_TEST_HELD": "Meta está revisando el mensaje.",
+  "WHATSAPP_TEST_ACCEPTED": "Solicitud aceptada. Verifica la entrega en WhatsApp.",
   "SCANNER_HISTORY_ACTION": "Historial de lecturas",
   "SCANNER_STATUS_DETAILS": "Detalles",
   "SCANNER_STATUS_DETAILS_TITLE": "Detalles del escáner · {{device}}",
