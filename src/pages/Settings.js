@@ -8,6 +8,7 @@ import StationsMaxWait from "./settings/sections/StationsMaxWait";
 import LocationsManager from "./settings/sections/LocationsManager";
 import UserPermissionsTable from "./settings/sections/UserPermissionsTable";
 import ObserversManager from "./settings/sections/ObserversManager";
+import WhatsAppTest from "./settings/sections/WhatsAppTest";
 import InviteEmailForm from "./settings/sections/InviteEmailForm";
 import KnownPatientsUploader from "./settings/sections/KnownPatientsUploader";
 import OrganizationsManager from "./settings/sections/OrganizationsManagter";
@@ -93,6 +94,7 @@ function UsersAndAccess({ t }) {
       />
       <InviteEmailForm t={t} />
       <ObserversManager />
+      <WhatsAppTest />
     </Space>
   );
 }
