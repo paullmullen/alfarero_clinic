@@ -7,6 +7,38 @@ const senderId = defineString("WHATSAPP_TEST_PHONE_NUMBER_ID", { default: "" });
 const recipient = defineString("WHATSAPP_TEST_RECIPIENT", { default: "" });
 const graphVersion = defineString("WHATSAPP_TEST_GRAPH_VERSION", { default: "v25.0" });
 
+const clinicDate = new Intl.DateTimeFormat("es-GT", {
+  timeZone: "America/Guatemala", dateStyle: "long",
+});
+
+async function buildDailySummaryTemplate(db, now) {
+  // Clinic midnight is 06:00 UTC, matching the daily email's reporting window.
+  const clinicClock = new Date(now.getTime() - 6 * 60 * 60 * 1000);
+  const year = clinicClock.getUTCFullYear();
+  const month = clinicClock.getUTCMonth();
+  const day = clinicClock.getUTCDate();
+  const start = new Date(Date.UTC(year, month, day, 6));
+  const end = new Date(Date.UTC(year, month, day + 1, 6));
+
+  const completed = await db.collection("patients")
+    .where("complete", "==", true)
+    .where("start_time", ">=", start)
+    .where("start_time", "<", end)
+    .count().get();
+
+  return {
+    name: "multimedica_resumen_diario_prueba",
+    language: { code: "es" },
+    components: [{
+      type: "body",
+      parameters: [
+        { type: "text", text: clinicDate.format(now) },
+        { type: "text", text: String(completed.data().count) },
+      ],
+    }],
+  };
+}
+
 export const sendWhatsAppTest = onCall(
   { secrets: [accessToken], timeoutSeconds: 30 },
   async (request) => {
@@ -14,7 +46,8 @@ export const sendWhatsAppTest = onCall(
       throw new HttpsError("unauthenticated", "Sign in to send a WhatsApp test.");
     }
 
-    const users = await admin.firestore().collection("users")
+    const db = admin.firestore();
+    const users = await db.collection("users")
       .where("uid", "==", request.auth.uid).limit(1).get();
     if (!users.docs[0]?.data().permissions?.settings) {
       throw new HttpsError("permission-denied", "Settings access is required.");
@@ -33,6 +66,14 @@ export const sendWhatsAppTest = onCall(
       throw new HttpsError("failed-precondition", "Configure the WhatsApp test sender and recipient.");
     }
 
+    const report = request.data?.report;
+    if (report !== undefined && report !== "dailySummary") {
+      throw new HttpsError("invalid-argument", "Unknown WhatsApp test report.");
+    }
+    const template = report === "dailySummary"
+      ? await buildDailySummaryTemplate(db, new Date())
+      : { name: "hello_world", language: { code: "en_US" } };
+
     let response;
     let result;
     try {
@@ -46,7 +87,7 @@ export const sendWhatsAppTest = onCall(
           messaging_product: "whatsapp",
           to,
           type: "template",
-          template: { name: "hello_world", language: { code: "en_US" } },
+          template,
         }),
         signal: AbortSignal.timeout(15000),
       });
