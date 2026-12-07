@@ -10,7 +10,7 @@ export default function WhatsAppTest() {
   const [invalid, setInvalid] = useState(false);
   const [results, setResults] = useState([]);
 
-  async function sendTest() {
+  async function sendTest(report) {
     const entries = destinations.split(/[,\n]+/).map((entry) => entry.trim()).filter(Boolean);
     const numbers = [...new Set(entries.map((entry) => entry.replace(/[+\s()-]/g, "")))];
     setResults([]);
@@ -26,7 +26,7 @@ export default function WhatsAppTest() {
       const recipients = numbers.length ? numbers : [undefined];
       setResults(await Promise.all(recipients.map(async (recipient) => {
         try {
-          const { data } = await send(recipient ? { recipient } : {});
+          const { data } = await send({ ...(recipient && { recipient }), ...(report && { report }) });
           return { recipient, id: data.id, held: data.status === "held_for_quality_assessment" };
         } catch (error) {
           return { recipient, failed: true, code: error.details?.metaCode, subcode: error.details?.metaSubcode };
@@ -58,9 +58,14 @@ export default function WhatsAppTest() {
         {t("WHATSAPP_TEST_RECIPIENT_HELP")}
       </Typography.Text>
       {invalid && <Alert type="error" showIcon message={t("WHATSAPP_TEST_INVALID_RECIPIENTS")} />}
-      <Button onClick={sendTest} loading={sending} disabled={sending}>
-        {t("WHATSAPP_TEST_SEND")}
-      </Button>
+      <Space wrap>
+        <Button onClick={() => sendTest()} loading={sending} disabled={sending}>
+          {t("WHATSAPP_TEST_SEND")}
+        </Button>
+        <Button onClick={() => sendTest("dailySummary")} loading={sending} disabled={sending}>
+          {t("WHATSAPP_TEST_SEND_DAILY_SUMMARY")}
+        </Button>
+      </Space>
       {results.map(({ recipient, id, held, failed, code, subcode }) => {
         const status = failed ? "ERROR" : held ? "HELD" : "ACCEPTED";
         const metaError = code ? `Meta: ${code}${subcode ? ` / ${subcode}` : ""}` : undefined;
