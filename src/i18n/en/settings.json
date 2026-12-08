@@ -1,4 +1,5 @@
 {
+  "WHATSAPP_TEST_SEND_DAILY_CHART": "Send summary with chart",
   "WHATSAPP_TEST_SEND_DAILY_SUMMARY": "Send test daily summary",
   "WHATSAPP_TEST_RECIPIENTS": "Test recipients",
   "WHATSAPP_TEST_RECIPIENT_HELP": "Enter up to five Meta-verified numbers with country codes, separated by commas or new lines. Leave blank to use the configured test number.",
