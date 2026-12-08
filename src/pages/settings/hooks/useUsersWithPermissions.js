@@ -8,10 +8,14 @@ import {
   doc,
   updateDoc,
   Timestamp,
+  runTransaction,
+  serverTimestamp,
 } from "firebase/firestore";
 
 export const useUsersWithPermissions = () => {
   const [users, setUsers] = useState([]);
+  const [whatsAppContacts, setWhatsAppContacts] = useState(null);
+  const [whatsAppLoadError, setWhatsAppLoadError] = useState(false);
   const [permissionKeys, setPermissionKeys] = useState([]);
 
   // Live load of users
@@ -38,6 +42,38 @@ export const useUsersWithPermissions = () => {
 
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => onSnapshot(
+    collection(firestore, "user_whatsapp_subscriptions"),
+    (snap) => {
+      setWhatsAppContacts(new Map(snap.docs.map((entry) => [entry.id, entry.data()])));
+      setWhatsAppLoadError(false);
+    },
+    () => {
+      setWhatsAppContacts(null);
+      setWhatsAppLoadError(true);
+    },
+  ), []);
+
+  async function updateWhatsAppPhone(userId, phoneNumber) {
+    const ref = doc(firestore, "user_whatsapp_subscriptions", userId);
+    await runTransaction(firestore, async (transaction) => {
+      const existing = await transaction.get(ref);
+      if (existing.data()?.phoneNumber === phoneNumber) return;
+      transaction.set(ref, { phoneNumber, daily: false, optedInAt: null });
+    });
+  }
+
+  async function updateDailyWhatsApp(userId, phoneNumber, daily) {
+    const ref = doc(firestore, "user_whatsapp_subscriptions", userId);
+    await runTransaction(firestore, async (transaction) => {
+      const existing = await transaction.get(ref);
+      if (!phoneNumber || existing.data()?.phoneNumber !== phoneNumber) {
+        throw new Error("WhatsApp number changed");
+      }
+      transaction.update(ref, { daily, optedInAt: daily ? serverTimestamp() : null });
+    });
+  }
 
   // Build unique permission keys dynamically
   useEffect(() => {
@@ -77,6 +113,10 @@ export const useUsersWithPermissions = () => {
 
   return {
     users,
+    whatsAppContacts,
+    whatsAppLoadError,
+    updateWhatsAppPhone,
+    updateDailyWhatsApp,
     permissionKeys,
     updatePermission,
   };
