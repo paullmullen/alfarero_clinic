@@ -1,4 +1,6 @@
 import admin from "firebase-admin";
+import { createCanvas } from "canvas";
+import Chart from "chart.js/auto";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
@@ -11,7 +13,84 @@ const clinicDate = new Intl.DateTimeFormat("es-GT", {
   timeZone: "America/Guatemala", dateStyle: "long",
 });
 
-async function buildDailySummaryTemplate(db, now) {
+const dayLabel = new Intl.DateTimeFormat("es-GT", {
+  timeZone: "America/Guatemala", day: "numeric", month: "short",
+});
+
+async function countCompleted(db, start, end) {
+  const result = await db.collection("patients")
+    .where("complete", "==", true)
+    .where("start_time", ">=", start)
+    .where("start_time", "<", end)
+    .count().get();
+  return result.data().count;
+}
+
+function renderVolumeChart(days, counts) {
+  const canvas = createCanvas(720, 420);
+  const context = canvas.getContext("2d");
+  const chart = new Chart(context, {
+    type: "bar",
+    data: {
+      labels: days.map((day) => dayLabel.format(day)),
+      datasets: [{
+        data: counts,
+        backgroundColor: counts.map((_, index) => index === 6 ? "#14734b" : "#9eb5cb"),
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      responsive: false,
+      animation: false,
+      layout: { padding: 20 },
+      plugins: {
+        title: { display: true, text: "Consultas completadas · últimos 7 días", color: "#17354d", font: { size: 26 } },
+        legend: { display: false },
+      },
+      scales: {
+        x: { ticks: { color: "#17354d", font: { size: 17 }, maxRotation: 0 }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#17354d", font: { size: 17 } } },
+      },
+    },
+  });
+
+  context.save();
+  context.globalCompositeOperation = "destination-over";
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.restore();
+  const png = canvas.toBuffer("image/png");
+  chart.destroy();
+  return png;
+}
+
+async function uploadVolumeChart(url, token, png) {
+  const form = new FormData();
+  form.append("messaging_product", "whatsapp");
+  form.append("file", new Blob([png], { type: "image/png" }), "consultas.png");
+  let response;
+  let result;
+  try {
+    response = await fetch(`${url}/media`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+      signal: AbortSignal.timeout(15000),
+    });
+    result = await response.json();
+  } catch {
+    throw new HttpsError("unavailable", "Could not upload the WhatsApp report chart.");
+  }
+  if (!response.ok || !result?.id) {
+    throw new HttpsError("failed-precondition", "Meta did not accept the report chart.", {
+      metaCode: result?.error?.code ?? null,
+      metaSubcode: result?.error?.error_subcode ?? null,
+    });
+  }
+  return result.id;
+}
+
+async function buildDailySummaryTemplate(db, now, chartOptions) {
   // Clinic midnight is 06:00 UTC, matching the daily email's reporting window.
   const clinicClock = new Date(now.getTime() - 6 * 60 * 60 * 1000);
   const year = clinicClock.getUTCFullYear();
@@ -20,27 +99,41 @@ async function buildDailySummaryTemplate(db, now) {
   const start = new Date(Date.UTC(year, month, day, 6));
   const end = new Date(Date.UTC(year, month, day + 1, 6));
 
-  const completed = await db.collection("patients")
-    .where("complete", "==", true)
-    .where("start_time", ">=", start)
-    .where("start_time", "<", end)
-    .count().get();
+  let total;
+  let monthToDate;
+  let mediaId;
+  if (chartOptions) {
+    const days = Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(year, month, day - 6 + index, 6)));
+    const [counts, monthCount] = await Promise.all([
+      Promise.all(days.map((date, index) => countCompleted(db, date, days[index + 1] ?? end))),
+      countCompleted(db, new Date(Date.UTC(year, month, 1, 6)), end),
+    ]);
+    total = counts[6];
+    monthToDate = monthCount;
+    mediaId = await uploadVolumeChart(chartOptions.url, chartOptions.token, renderVolumeChart(days, counts));
+  } else {
+    total = await countCompleted(db, start, end);
+  }
+
+  const components = [{
+    type: "body",
+    parameters: [clinicDate.format(now), String(total)]
+      .concat(chartOptions ? [String(monthToDate)] : [])
+      .map((text) => ({ type: "text", text })),
+  }];
+  if (mediaId) {
+    components.unshift({ type: "header", parameters: [{ type: "image", image: { id: mediaId } }] });
+  }
 
   return {
-    name: "multimedica_resumen_diario_prueba",
+    name: chartOptions ? "multimedica_resumen_diario_grafico_prueba" : "multimedica_resumen_diario_prueba",
     language: { code: "es" },
-    components: [{
-      type: "body",
-      parameters: [
-        { type: "text", text: clinicDate.format(now) },
-        { type: "text", text: String(completed.data().count) },
-      ],
-    }],
+    components,
   };
 }
 
 export const sendWhatsAppTest = onCall(
-  { secrets: [accessToken], timeoutSeconds: 30 },
+  { secrets: [accessToken], timeoutSeconds: 60 },
   async (request) => {
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "Sign in to send a WhatsApp test.");
@@ -67,20 +160,22 @@ export const sendWhatsAppTest = onCall(
     }
 
     const report = request.data?.report;
-    if (report !== undefined && report !== "dailySummary") {
+    if (report !== undefined && report !== "dailySummary" && report !== "dailyChart") {
       throw new HttpsError("invalid-argument", "Unknown WhatsApp test report.");
     }
-    const template = report === "dailySummary"
-      ? await buildDailySummaryTemplate(db, new Date())
+    const url = `https://graph.facebook.com/${version}/${from}`;
+    const token = accessToken.value().trim();
+    const template = report
+      ? await buildDailySummaryTemplate(db, new Date(), report === "dailyChart" ? { url, token } : undefined)
       : { name: "hello_world", language: { code: "en_US" } };
 
     let response;
     let result;
     try {
-      response = await fetch(`https://graph.facebook.com/${version}/${from}/messages`, {
+      response = await fetch(`${url}/messages`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${accessToken.value()}`,
+          Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
