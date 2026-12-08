@@ -65,6 +65,9 @@ export default function WhatsAppTest() {
         <Button onClick={() => sendTest("dailySummary")} loading={sending} disabled={sending}>
           {t("WHATSAPP_TEST_SEND_DAILY_SUMMARY")}
         </Button>
+        <Button onClick={() => sendTest("dailyChart")} loading={sending} disabled={sending}>
+          {t("WHATSAPP_TEST_SEND_DAILY_CHART")}
+        </Button>
       </Space>
       {results.map(({ recipient, id, held, failed, code, subcode }) => {
         const status = failed ? "ERROR" : held ? "HELD" : "ACCEPTED";
