@@ -1,4 +1,5 @@
 {
+  "WHATSAPP_TEST_LEADERSHIP_MESSAGE": "Mensaje de la dirección para el resumen con gráfica (opcional)",
   "WHATSAPP_TEST_SEND_DAILY_CHART": "Enviar resumen con gráfica",
   "WHATSAPP_TEST_SEND_DAILY_SUMMARY": "Enviar resumen diario de prueba",
   "WHATSAPP_TEST_RECIPIENTS": "Destinatarios de prueba",
