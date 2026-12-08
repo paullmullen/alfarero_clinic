@@ -118,7 +118,7 @@ async function buildDailySummaryTemplate(db, now, chartOptions) {
   const components = [{
     type: "body",
     parameters: [clinicDate.format(now), String(total)]
-      .concat(chartOptions ? [String(monthToDate)] : [])
+      .concat(chartOptions ? [String(monthToDate), chartOptions.leadershipMessage] : [])
       .map((text) => ({ type: "text", text })),
   }];
   if (mediaId) {
@@ -163,10 +163,17 @@ export const sendWhatsAppTest = onCall(
     if (report !== undefined && report !== "dailySummary" && report !== "dailyChart") {
       throw new HttpsError("invalid-argument", "Unknown WhatsApp test report.");
     }
+    const requestedMessage = request.data?.leadershipMessage;
+    if (requestedMessage !== undefined &&
+        (report !== "dailyChart" || typeof requestedMessage !== "string" || requestedMessage.length > 300)) {
+      throw new HttpsError("invalid-argument", "Use up to 300 characters for the leadership message.");
+    }
+    const leadershipMessage = requestedMessage?.replace(/\s+/g, " ").trim() ||
+      "Sin mensaje de la dirección.";
     const url = `https://graph.facebook.com/${version}/${from}`;
     const token = accessToken.value().trim();
     const template = report
-      ? await buildDailySummaryTemplate(db, new Date(), report === "dailyChart" ? { url, token } : undefined)
+      ? await buildDailySummaryTemplate(db, new Date(), report === "dailyChart" ? { url, token, leadershipMessage } : undefined)
       : { name: "hello_world", language: { code: "en_US" } };
 
     let response;
