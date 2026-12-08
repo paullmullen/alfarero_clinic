@@ -6,6 +6,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  runTransaction,
   serverTimestamp,
   collection,
   query,
@@ -14,8 +15,14 @@ import {
 } from "firebase/firestore";
 import { useTranslation } from "react-i18next";
 
+import { isWhatsAppPhone, normalizeWhatsAppPhone } from "../utils/whatsappPhone";
+
 const LoginPage = () => {
   const [user, setUser] = useState(null);
+  const [needsWhatsAppPhone, setNeedsWhatsAppPhone] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+  const [savingPhone, setSavingPhone] = useState(false);
   const { t } = useTranslation("global");
 
   // Function to fetch managers (users with permissions.manager: true)
@@ -92,6 +99,9 @@ const LoginPage = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      setNeedsWhatsAppPhone(false);
+      setPhone("");
+      setPhoneError("");
 
       if (currentUser) {
         try {
@@ -134,6 +144,8 @@ const LoginPage = () => {
               console.log("No managers found to notify");
             }
           }
+          const contact = await getDoc(doc(firestore, "user_whatsapp_subscriptions", currentUser.uid));
+          if (auth.currentUser?.uid === currentUser.uid) setNeedsWhatsAppPhone(!contact.exists());
         } catch (error) {
           console.error("Error checking or creating user in Firestore:", error);
         }
@@ -143,6 +155,31 @@ const LoginPage = () => {
     return () => unsubscribe();
   }, []);
 
+  async function saveWhatsAppPhone(event) {
+    event.preventDefault();
+    const phoneNumber = normalizeWhatsAppPhone(phone);
+    if (!isWhatsAppPhone(phoneNumber)) {
+      setPhoneError("WHATSAPP_PHONE_INVALID");
+      return;
+    }
+    setSavingPhone(true);
+    setPhoneError("");
+    try {
+      const contact = doc(firestore, "user_whatsapp_subscriptions", user.uid);
+      await runTransaction(firestore, async (transaction) => {
+        const snapshot = await transaction.get(contact);
+        if (!snapshot.exists()) {
+          transaction.set(contact, { phoneNumber, daily: false, optedInAt: null });
+        }
+      });
+      setNeedsWhatsAppPhone(false);
+    } catch {
+      setPhoneError("WHATSAPP_PHONE_SAVE_ERROR");
+    } finally {
+      setSavingPhone(false);
+    }
+  }
+
   return (
     <div style={{ textAlign: "center", padding: "20px" }}>
       <h2>{t("LOGIN_PAGE_TITLE")}</h2>
@@ -151,6 +188,22 @@ const LoginPage = () => {
           <p>
             {user.displayName || "User"} {t("WELCOME_MESSAGE")}
           </p>
+          {needsWhatsAppPhone && (
+            <form onSubmit={saveWhatsAppPhone} style={{ marginBottom: 16 }}>
+              <label htmlFor="registration-whatsapp-phone">{t("WHATSAPP_PHONE_OPTIONAL")} </label>
+              <input
+                id="registration-whatsapp-phone"
+                type="tel"
+                autoComplete="tel"
+                placeholder={t("WHATSAPP_PHONE_FORMAT")}
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                disabled={savingPhone}
+              />
+              <button type="submit" disabled={savingPhone || !phone.trim()}>{t("WHATSAPP_PHONE_SAVE")}</button>
+              {phoneError && <p role="alert">{t(phoneError)}</p>}
+            </form>
+          )}
           <button onClick={logout}>{t("LOGOUT_BUTTON")}</button>
         </div>
       ) : (
