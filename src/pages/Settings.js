@@ -82,7 +82,8 @@ function LocationsAndCare({ t }) {
 }
 
 function UsersAndAccess({ t }) {
-  const { users, permissionKeys, updatePermission } = useUsersWithPermissions();
+  const { users, permissionKeys, updatePermission, whatsAppContacts,
+    whatsAppLoadError, updateWhatsAppPhone, updateDailyWhatsApp } = useUsersWithPermissions();
 
   return (
     <Space direction="vertical" size={24} style={{ width: "100%" }}>
@@ -90,6 +91,10 @@ function UsersAndAccess({ t }) {
         users={users}
         permissionKeys={permissionKeys}
         onChangePermission={updatePermission}
+        whatsAppContacts={whatsAppContacts}
+        whatsAppLoadError={whatsAppLoadError}
+        onSaveWhatsAppPhone={updateWhatsAppPhone}
+        onChangeDailyWhatsApp={updateDailyWhatsApp}
         t={t}
       />
       <InviteEmailForm t={t} />
