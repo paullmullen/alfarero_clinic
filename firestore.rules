@@ -25,33 +25,7 @@ service cloud.firestore {
       return data.keys().hasAll(['phoneNumber', 'daily', 'optedInAt']) &&
         data.keys().hasOnly(['phoneNumber', 'daily', 'optedInAt']) &&
         data.phoneNumber is string &&
-        (data.phoneNumber == '' || data.phoneNumber.matches('^[1-9][0-9]{6,14}/{email} {
-      allow read, delete: if hasSettingsPermission();
-      allow create, update: if hasSettingsPermission() &&
-        request.resource.data.keys().hasOnly(['email']) &&
-        request.resource.data.email == email &&
-        email.size() <= 254 &&
-        email.matches("[a-z0-9.!#$%&'*+=?^_`{|}~-]+@[a-z0-9-]+([.][a-z0-9-]+)+");
-    }
-
-    match /scanner_status/{id} {
-      allow read: if hasSettingsPermission();
-      allow update: if hasSettingsPermission() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archived_at']) &&
-        (!request.resource.data.keys().hasAny(['archived_at']) ||
-          request.resource.data.archived_at is timestamp);
-    }
-
-    // Preserve existing app access outside protected collections.
-    match /{collection}/{document=**} {
-      allow read, write: if !(collection in [
-        'analytics_records', 'analytics_daily', 'analytics_dirty_days',
-        'analytics_ingestion', 'analytics_reports', 'users', 'report_observers', 'scanner_status', 'user_whatsapp_subscriptions'
-      ]);
-    }
-  }
-}
-)) &&
+        (data.phoneNumber == '' || data.phoneNumber.matches('^[1-9][0-9]{6,14}$')) &&
         data.daily is bool &&
         (data.daily
           ? data.phoneNumber != '' && data.optedInAt is timestamp
@@ -93,7 +67,7 @@ service cloud.firestore {
     match /{collection}/{document=**} {
       allow read, write: if !(collection in [
         'analytics_records', 'analytics_daily', 'analytics_dirty_days',
-        'analytics_ingestion', 'analytics_reports', 'users', 'report_observers', 'scanner_status'
+        'analytics_ingestion', 'analytics_reports', 'users', 'report_observers', 'scanner_status', 'user_whatsapp_subscriptions'
       ]);
     }
   }
