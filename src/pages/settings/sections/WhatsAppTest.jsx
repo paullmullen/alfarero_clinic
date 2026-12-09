@@ -34,7 +34,14 @@ export default function WhatsAppTest() {
           });
           return { recipient, id: data.id, held: data.status === "held_for_quality_assessment" };
         } catch (error) {
-          return { recipient, failed: true, code: error.details?.metaCode, subcode: error.details?.metaSubcode };
+          return {
+            recipient,
+            failed: true,
+            code: error.details?.metaCode,
+            subcode: error.details?.metaSubcode,
+            stage: error.details?.stage,
+            callableCode: error.code,
+          };
         }
       })));
     } finally {
@@ -82,16 +89,17 @@ export default function WhatsAppTest() {
           {t("WHATSAPP_TEST_SEND_DAILY_CHART")}
         </Button>
       </Space>
-      {results.map(({ recipient, id, held, failed, code, subcode }) => {
+      {results.map(({ recipient, id, held, failed, code, subcode, stage, callableCode }) => {
         const status = failed ? "ERROR" : held ? "HELD" : "ACCEPTED";
         const metaError = code ? `Meta: ${code}${subcode ? ` / ${subcode}` : ""}` : undefined;
+        const diagnostic = [stage, metaError || callableCode].filter(Boolean).join(" · ");
         return (
           <Alert
             key={recipient || "default"}
             showIcon
             type={failed ? "error" : held ? "warning" : "info"}
             message={recipient ? `+${recipient} · ${t(`WHATSAPP_TEST_${status}`)}` : t(`WHATSAPP_TEST_${status}`)}
-            description={id || metaError}
+            description={id || diagnostic}
           />
         );
       })}
