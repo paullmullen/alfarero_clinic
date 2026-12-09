@@ -2,6 +2,11 @@
 
 Las versiones con sufijos de letras son versiones candidatas que no se han implementado en producción. Las versiones sin sufijos de letras son las versiones de producción que incluyen los cambios de las versiones candidatas (si han sido aprobados).
 
+## V4.0.0H
+
+- Se agrega el envío de prueba del resumen breve diario por WhatsApp, con una gráfica de siete días y un mensaje opcional de la dirección.
+- Se pueden gestionar los números de WhatsApp y las suscripciones al resumen breve diario en Usuarios y acceso.
+
 ## V4.0.0G
 
 - Se agregan controles para archivar y restaurar identidades inactivas de escáneres en Administración sin borrar sus registros. Un nuevo reporte devuelve automáticamente la identidad a la lista activa.
