@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Alert, Button, Table, Checkbox, Input, Modal, Typography, message } from "antd";
 
-import { isWhatsAppPhone, normalizeWhatsAppPhone } from "../../../utils/whatsappPhone";
+import { formatWhatsAppPhone, isWhatsAppPhone, normalizeWhatsAppPhone } from "../../../utils/whatsappPhone";
 
 const { Title } = Typography;
 
@@ -64,14 +64,14 @@ export default function UserPermissionsTable({
         key: "whatsappPhone",
         width: 200,
         render: (_, user) => {
-          const phone = whatsAppContacts?.get(user.id)?.phoneNumber;
+          const phone = formatWhatsAppPhone(whatsAppContacts?.get(user.id)?.phoneNumber ?? "");
           return (
             <Button type="link" disabled={!whatsAppContacts || saving} onClick={() => {
               setEditing(user);
-              setDraftPhone(phone ? `+${phone}` : "");
+              setDraftPhone(phone);
               setPhoneError("");
             }}>
-              {phone ? `+${phone}` : t("WHATSAPP_PHONE_ADD")}
+              {phone || t("WHATSAPP_PHONE_ADD")}
             </Button>
           );
         },
