@@ -64,6 +64,15 @@ function renderVolumeChart(days, counts) {
   return png;
 }
 
+async function prepareChartStep(stage, operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    console.error("WhatsApp chart preparation failed", { stage, code: error?.code });
+    throw new HttpsError("internal", "Could not prepare the WhatsApp report chart.", { stage });
+  }
+}
+
 async function uploadVolumeChart(url, token, png) {
   const form = new FormData();
   form.append("messaging_product", "whatsapp");
@@ -79,10 +88,11 @@ async function uploadVolumeChart(url, token, png) {
     });
     result = await response.json();
   } catch {
-    throw new HttpsError("unavailable", "Could not upload the WhatsApp report chart.");
+    throw new HttpsError("unavailable", "Could not upload the WhatsApp report chart.", { stage: "media-upload" });
   }
   if (!response.ok || !result?.id) {
     throw new HttpsError("failed-precondition", "Meta did not accept the report chart.", {
+      stage: "media-upload",
       metaCode: result?.error?.code ?? null,
       metaSubcode: result?.error?.error_subcode ?? null,
     });
@@ -104,13 +114,14 @@ async function buildDailySummaryTemplate(db, now, chartOptions) {
   let mediaId;
   if (chartOptions) {
     const days = Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(year, month, day - 6 + index, 6)));
-    const [counts, monthCount] = await Promise.all([
+    const [counts, monthCount] = await prepareChartStep("clinic-counts", () => Promise.all([
       Promise.all(days.map((date, index) => countCompleted(db, date, days[index + 1] ?? end))),
       countCompleted(db, new Date(Date.UTC(year, month, 1, 6)), end),
-    ]);
+    ]));
     total = counts[6];
     monthToDate = monthCount;
-    mediaId = await uploadVolumeChart(chartOptions.url, chartOptions.token, renderVolumeChart(days, counts));
+    const png = await prepareChartStep("chart-render", () => renderVolumeChart(days, counts));
+    mediaId = await uploadVolumeChart(chartOptions.url, chartOptions.token, png);
   } else {
     total = await countCompleted(db, start, end);
   }
@@ -195,12 +206,13 @@ export const sendWhatsAppTest = onCall(
       });
       result = await response.json();
     } catch {
-      throw new HttpsError("unavailable", "Could not confirm the WhatsApp test request.");
+      throw new HttpsError("unavailable", "Could not confirm the WhatsApp test request.", { stage: "message-send" });
     }
 
     const message = result.messages?.[0];
     if (!response.ok || !message?.id) {
       throw new HttpsError("failed-precondition", "Meta did not accept the WhatsApp test request.", {
+        stage: "message-send",
         metaCode: Number.isInteger(result.error?.code) ? result.error.code : null,
         metaSubcode: Number.isInteger(result.error?.error_subcode) ? result.error.error_subcode : null,
       });
