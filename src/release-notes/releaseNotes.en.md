@@ -2,6 +2,11 @@
 
 Releases with letter suffixes are candidate releases not pushed to production. Releases without letter suffixes are the production releases that include the candidate changes (if approved).
 
+## V4.0.0H
+
+- Add WhatsApp test delivery for the brief daily summary, including a seven-day chart and an optional leadership message.
+- Let admins manage WhatsApp numbers and daily-summary opt-ins under Users and access.
+
 ## V4.0.0G
 
 - Add reversible archive controls for stale scanner identities in Admin while retaining their status documents. A new heartbeat restores an archived identity to the active list.
