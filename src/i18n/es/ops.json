@@ -39,6 +39,7 @@
       "external_doc": "Doctor externo",
       "staff_absence": "Ausencia de miembro de staff",
       "staff_meeting": "Reunión de Staff",
+      "vacation": "Vacaciones",
       "weather": "Tiempo/Clima"
     },
     "typeRequired": "Seleccione una clase de observación.",

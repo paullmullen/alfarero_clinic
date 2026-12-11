@@ -39,6 +39,7 @@
       "external_doc": "External Doctor",
       "staff_absence": "Staff Absence",
       "staff_meeting": "Staff Meeting",
+      "vacation": "Vacation",
       "weather": "Weather/Climate"
     },
     "typeRequired": "Select an observation type.",
