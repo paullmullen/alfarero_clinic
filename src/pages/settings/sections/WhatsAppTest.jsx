@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 export default function WhatsAppTest() {
   const [t] = useTranslation("global");
   const [destinations, setDestinations] = useState("");
-  const [leadershipMessage, setLeadershipMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [results, setResults] = useState([]);
@@ -30,7 +29,6 @@ export default function WhatsAppTest() {
           const { data } = await send({
             ...(recipient && { recipient }),
             ...(report && { report }),
-            ...(report === "dailyChart" && { leadershipMessage }),
           });
           return { recipient, id: data.id, held: data.status === "held_for_quality_assessment" };
         } catch (error) {
@@ -70,23 +68,12 @@ export default function WhatsAppTest() {
         {t("WHATSAPP_TEST_RECIPIENT_HELP")}
       </Typography.Text>
       {invalid && <Alert type="error" showIcon message={t("WHATSAPP_TEST_INVALID_RECIPIENTS")} />}
-      <label htmlFor="whatsapp-test-leadership-message">{t("WHATSAPP_TEST_LEADERSHIP_MESSAGE")}</label>
-      <Input
-        id="whatsapp-test-leadership-message"
-        value={leadershipMessage}
-        onChange={(event) => setLeadershipMessage(event.target.value)}
-        maxLength={300}
-        disabled={sending}
-      />
       <Space wrap>
         <Button onClick={() => sendTest()} loading={sending} disabled={sending}>
           {t("WHATSAPP_TEST_SEND")}
         </Button>
         <Button onClick={() => sendTest("dailySummary")} loading={sending} disabled={sending}>
           {t("WHATSAPP_TEST_SEND_DAILY_SUMMARY")}
-        </Button>
-        <Button onClick={() => sendTest("dailyChart")} loading={sending} disabled={sending}>
-          {t("WHATSAPP_TEST_SEND_DAILY_CHART")}
         </Button>
       </Space>
       {results.map(({ recipient, id, held, failed, code, subcode, stage, callableCode }) => {
