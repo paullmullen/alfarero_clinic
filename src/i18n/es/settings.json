@@ -11,8 +11,6 @@
   "WHATSAPP_PHONE_REQUIRED": "Guarda primero un número de WhatsApp.",
   "WHATSAPP_CONSENT_HINT": "Activa esta opción solo si el usuario aceptó recibir el resumen breve diario.",
   "WHATSAPP_PHONE_EDIT_HINT": "Cambiar o borrar el número desactiva el resumen breve diario por WhatsApp.",
-  "WHATSAPP_TEST_LEADERSHIP_MESSAGE": "Mensaje de la dirección para el resumen con gráfica (opcional)",
-  "WHATSAPP_TEST_SEND_DAILY_CHART": "Enviar resumen con gráfica",
   "WHATSAPP_TEST_SEND_DAILY_SUMMARY": "Enviar resumen breve diario de prueba",
   "WHATSAPP_TEST_RECIPIENTS": "Destinatarios de prueba",
   "WHATSAPP_TEST_RECIPIENT_HELP": "Ingresa hasta cinco números verificados en Meta con código de país, separados por comas o saltos de línea. Deja el campo vacío para usar el número de prueba configurado.",
