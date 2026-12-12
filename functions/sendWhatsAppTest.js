@@ -218,6 +218,8 @@ export const sendWhatsAppTest = onCall(
       });
     }
 
-    return { id: message.id, status: message.message_status ?? "accepted" };
+    const status = message.message_status ?? "accepted";
+    console.info("WhatsApp message submitted", { template: template.name, language: template.language.code, messageId: message.id, status });
+    return { id: message.id, status, template: template.name };
   },
 );
