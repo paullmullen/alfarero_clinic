@@ -4,7 +4,7 @@ Releases with letter suffixes are candidate releases not pushed to production. R
 
 ## V4.0.0H
 
-- Add WhatsApp test delivery for the brief daily summary, including a seven-day chart and an optional leadership message.
+- Add WhatsApp test delivery for the brief daily summary.
 - Let admins manage WhatsApp numbers and daily-summary opt-ins under Users and access.
 
 ## V4.0.0G
