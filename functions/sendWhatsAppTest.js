@@ -137,7 +137,7 @@ async function buildDailySummaryTemplate(db, now, chartOptions) {
   }
 
   return {
-    name: chartOptions ? "daily_clinic_performance" : "multimedica_resumen_diario_prueba",
+    name: chartOptions ? "multimedica_clinic_daily_summary_with_graph" : "multimedica_resumen_diario_prueba",
     language: { code: "es" },
     components,
   };
